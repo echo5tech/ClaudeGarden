@@ -140,9 +140,15 @@ function UploadModal({
   }, []);
 
   const loadBedPlants = useCallback(async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+    // Only this gardener's plants: RLS also returns other people's public gardens.
     const { data } = await supabase
       .from('bed_plants')
-      .select('id, plants(common_name), beds(gardens(name))')
+      .select('id, plants(common_name), beds!inner(gardens!inner(name, user_id))')
+      .eq('beds.gardens.user_id', user.id)
       .is('removed_at', null)
       .limit(100);
 
