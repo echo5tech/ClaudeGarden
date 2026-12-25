@@ -147,6 +147,32 @@ export type Database = {
           },
         ]
       }
+      botanist_usage: {
+        Row: {
+          day: string
+          used: number
+          user_id: string
+        }
+        Insert: {
+          day?: string
+          used?: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          used?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "botanist_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           content: string
@@ -745,6 +771,7 @@ export type Database = {
       generate_daily_tasks: { Args: never; Returns: undefined }
       invoke_edge_function: { Args: { function_name: string }; Returns: number }
       is_blocked_pair: { Args: { a: string; b: string }; Returns: boolean }
+      use_botanist_message: { Args: { daily_limit?: number }; Returns: boolean }
     }
     Enums: {
       notification_type: "follow" | "like" | "comment"

@@ -19,7 +19,10 @@ insert into auth.users (id, email) values
 insert into public.profiles (user_id, display_name, zip) values
   ('00000000-0000-0000-0000-00000000000a', 'Alice', '94103'),
   ('00000000-0000-0000-0000-00000000000b', 'Bob', null),
-  ('00000000-0000-0000-0000-00000000000c', 'Carol', null);
+  ('00000000-0000-0000-0000-00000000000c', 'Carol', null)
+-- Sign-up already created these rows (on_auth_user_created).
+on conflict (user_id) do update
+  set display_name = excluded.display_name, zip = excluded.zip;
 
 insert into public.gardens (id, user_id, name, visibility) values
   ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'Alice public', 'public'),
@@ -64,8 +67,8 @@ select set_config('request.jwt.claims',
 select is(
   (select count(*)::int from public.gardens
    where user_id = '00000000-0000-0000-0000-00000000000a'),
-  2,
-  'follower sees both public and private gardens of the followee');
+  1,
+  'follower sees the public garden of the followee, not the private one');
 
 select is(
   (select count(*)::int from public.posts

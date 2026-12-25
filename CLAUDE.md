@@ -70,7 +70,7 @@ If `db:types` produces a diff after a feature branch, the new generated file mus
 - `packages/database` — generated DB types + a typed `createGardenClient()` factory. Each app instantiates with its own auth-storage adapter:
   - Web: `@supabase/ssr` (cookies, set up in `apps/web/lib/supabase/`)
   - Mobile: `AsyncStorage` (set up in `apps/mobile/src/lib/supabase.ts`)
-- `packages/shared` — platform-agnostic domain logic. **No DOM, no RN imports.** Modules: `schemas/` (Zod), `zone/` (frost dates), `tasks/` (cadence rules), `spacing/` (footprint/collision), `permapeople/` (catalog adapter).
+- `packages/shared` — platform-agnostic domain logic. **No DOM, no RN imports.** Modules: `schemas/` (Zod), `zone/` (frost dates), `tasks/` (cadence rules), `spacing/` (footprint/collision), `permapeople/` (catalog adapter), `account/` (account deletion).
 - `packages/config` — shared tsconfig + eslint configs, consumed via `extends`.
 
 ### shadcn/ui is web-only
@@ -79,9 +79,9 @@ Components in `apps/web/components/ui/` are copy-pasted (not a dep) and own thei
 ### Backend: Supabase + RLS as the auth model
 The social model is **one-way follows** (Twitter-style, not mutual friendships — this diverges from the original `friendships(user_id_1, user_id_2, status)` table in the spec). RLS policies in `supabase/migrations/*_rls_policies.sql` are the source of truth for who can read/write what:
 
-- `gardens` — owner always; others if `visibility = 'public'` or they follow the owner.
-- `beds`, `bed_plants` — inherit visibility from owning garden.
-- `posts` — author + their followers + posts attached to public gardens; hidden between blocked pairs.
+- `gardens` — owner always; others only if `visibility = 'public'`. Following someone does not open their private gardens.
+- `beds`, `bed_plants` — inherit visibility from owning garden. RLS therefore returns other people's public plantings too: a screen about *my* plants must also filter on `gardens.user_id`.
+- `posts` — author + their followers + posts attached to public gardens; hidden between blocked pairs. Clients can write only `user_id`, `garden_id`, `image_url` and `body` (column grants), and a taken-down post (`hidden_at`) is out of its author's reach.
 - `comments`, `likes` — visible wherever the underlying post is visible; writes own-row only.
 - `notifications` — own-row read/update; rows are created by security-definer triggers on follows/likes/comments inserts.
 - `blocks` — own rows only; `is_blocked_pair()` is folded into posts visibility and follow inserts, and blocking severs existing follow edges both ways.
@@ -89,7 +89,8 @@ The social model is **one-way follows** (Twitter-style, not mutual friendships �
 - `tasks` — strictly own-row only.
 - `follows` — readable by either party; insert/delete only by the follower.
 - `plants` — public read; writes only via service-role key (i.e., the `permapeople-sync` Edge Function).
-- `profiles` — rows readable by all authed users, but `zip` is excluded via **column-level grants**; new profile columns must be added to the grant list (see `20260705110000_social_core.sql` and `timezone` in `20260705130000`).
+- `botanist_usage` — no client access; `use_botanist_message()` counts each message and enforces the daily limit.
+- `profiles` — created by the `on_auth_user_created` trigger at sign-up; rows readable by all authed users, but `zip` is excluded via **column-level grants**; new profile columns must be added to the grant list (see `20260705110000_social_core.sql` and `timezone` in `20260705130000`).
 
 When adding tables, **always enable RLS in the same migration** and write policies before merging.
 
@@ -142,4 +143,5 @@ The Permapeople transformer logic is duplicated inline from `packages/shared/src
 - Importing from `@garden/shared` inside `supabase/functions/*` — Deno doesn't resolve workspace packages. Duplicate the logic inline, with a comment noting the source-of-truth.
 - Forgetting the per-environment Vault secrets (`project_url`, `secret_key`) — every scheduled Edge Function invocation silently fails until they exist (check `cron.job_run_details`).
 - Adding a `profiles` column without extending the column-level SELECT grant — the column will be invisible to clients (grants live in `20260705110000_social_core.sql`; `zip` is intentionally excluded as PII).
+- Deleting `storage.objects` rows in SQL — Supabase rejects it. Remove files through the Storage API, as `deleteAccount()` in `@garden/shared` does before calling `delete_own_account()`. A new per-user bucket must be added to `USER_FILE_BUCKETS`.
 - Hard-deleting `bed_plants` — the designer soft-deletes via `removed_at` so planting history, photos, and task lineage survive; readers must filter `.is('removed_at', null)`.

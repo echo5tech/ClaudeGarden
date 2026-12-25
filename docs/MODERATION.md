@@ -27,7 +27,8 @@ order by r.created_at desc;
 ## Take down content
 
 Hidden content disappears for every client (including the author) via the
-select policies; the row is preserved as evidence.
+select policies; the row is preserved as evidence. Authors cannot restore, edit
+or delete a hidden post.
 
 ```sql
 update posts    set hidden_at = now() where id = '<post-id>';
@@ -62,7 +63,8 @@ delete from reports where created_at < now() - interval '30 days';
 ## Abuse limits already in place
 
 - 50 posts / 200 comments per user per day (DB triggers)
-- 50 botanist messages per user per day (edge function)
+- 50 botanist messages per user per day (`use_botanist_message()`, counted per
+  UTC day in a table users cannot write to)
 - 10 MiB / image-only uploads (bucket config); users can only write their own
   storage folders
 - Blocking severs follows both ways and hides content bidirectionally
