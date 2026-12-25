@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     // Check if a profile already exists for this user
     const { data: existingProfile, error: profileFetchError } = await supabase
       .from("profiles")
-      .select("user_id")
+      .select("user_id, hardiness_zone")
       .eq("user_id", user.id)
       .maybeSingle();
 
@@ -57,7 +57,8 @@ export async function GET(request: NextRequest) {
     }
 
     if (!existingProfile) {
-      // New user — create a profile row
+      // Normally the database creates the profile at sign-up; this covers an
+      // account from before that trigger.
       const displayName: string =
         (user.user_metadata?.display_name as string | undefined) ??
         (user.email?.split("@")[0] ?? "Gardener");
@@ -73,7 +74,10 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      // New user lands on settings to fill in zone, etc.
+    }
+
+    // New gardeners land on settings to fill in their zone.
+    if (!existingProfile?.hardiness_zone) {
       return NextResponse.redirect(`${origin}/settings`);
     }
 

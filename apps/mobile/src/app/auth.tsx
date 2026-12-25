@@ -67,27 +67,21 @@ export default function AuthScreen() {
   async function handleSignUp() {
     setLoading(true);
     setError(null);
+    // The database creates the profile at sign-up and reads the name from here.
     const { data, error: authError } = await supabase.auth.signUp({
       email: email.trim(),
       password,
+      options: { data: { display_name: displayName.trim() } },
     });
+    setLoading(false);
     if (authError) {
-      setLoading(false);
       setError(authError.message);
       return;
     }
-    const user = data.user;
-    if (!user) {
-      setLoading(false);
-      setError('Sign up succeeded but no user returned. Check your email for a confirmation link.');
-      return;
-    }
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .insert({ user_id: user.id, display_name: displayName.trim() });
-    setLoading(false);
-    if (profileError) {
-      setError(profileError.message);
+    if (!data.session) {
+      // Email confirmation is on: there is no session until the link is opened.
+      setMode('signIn');
+      setNotice('Check your email to confirm your account, then sign in.');
       return;
     }
     router.replace('/onboarding');

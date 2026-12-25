@@ -62,6 +62,9 @@ export function AuthForm({ redirectTo, initialError }: AuthFormProps) {
             data: {
               display_name: displayName,
             },
+            // The confirmation link must land where the code is exchanged for a
+            // session; the bare site URL would leave the gardener signed out.
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
         });
         if (error) {
