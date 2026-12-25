@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { recommendPlantings, type RecommendablePlant } from '@garden/shared';
 import { createClient } from '@/lib/supabase/server';
+import { SectionHeading } from '@/components/workspace/primitives';
 
 const ACTION_LABEL = {
   'sow-indoors': 'Start indoors',
@@ -29,14 +30,14 @@ export async function PlantNow({ userId }: { userId: string }) {
 
   if (!profile?.hardiness_zone) {
     return (
-      <div className="mb-6 border rounded-lg px-4 py-3 text-sm flex items-center justify-between gap-4 bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-900">
+      <div className="paper-card mb-6 px-5 py-4 text-sm flex items-center justify-between gap-4">
         <p>
           <span className="font-medium">Set your hardiness zone</span> to see what to
           plant right now and get reminders on your local frost schedule.
         </p>
         <Link
           href="/settings"
-          className="shrink-0 rounded-lg border px-3 py-1.5 font-medium hover:bg-white dark:hover:bg-zinc-900 transition-colors"
+          className="button-secondary shrink-0"
         >
           Set zone
         </Link>
@@ -63,27 +64,21 @@ export async function PlantNow({ userId }: { userId: string }) {
   if (recommendations.length === 0) return null;
 
   return (
-    <section className="mb-6">
-      <div className="flex items-baseline justify-between mb-2">
-        <h2 className="text-sm font-semibold">
-          🌱 Plant now in zone {profile.hardiness_zone}
-        </h2>
-        <Link
-          href="/calendar"
-          className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
-        >
-          Full calendar →
-        </Link>
-      </div>
+    <section className="paper-card mb-6 px-5 py-4">
+      <SectionHeading
+        title={`Plant now in zone ${profile.hardiness_zone}`}
+        href="/calendar"
+        action="Full calendar"
+      />
       <ul className="grid gap-2 sm:grid-cols-2">
         {recommendations.map((rec) => (
           <li key={`${rec.plant.id}-${rec.action}`}>
             <Link
               href={`/plants/${rec.plant.id}`}
-              className="flex items-center justify-between gap-3 border rounded-lg px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
+              className="flex items-center justify-between gap-3 border rounded-lg px-3 py-2 text-sm hover:bg-accent transition-colors"
             >
               <span className="font-medium truncate">{rec.plant.common_name}</span>
-              <span className="text-xs text-zinc-500 shrink-0">
+              <span className="text-xs text-muted-foreground shrink-0">
                 {ACTION_LABEL[rec.action]} · {timing(rec.daysUntil)}
               </span>
             </Link>

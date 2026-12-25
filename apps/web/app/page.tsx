@@ -12,9 +12,6 @@ export default async function Home() {
     userId = (await supabase.auth.getUser()).data.user?.id ?? null;
   }
   return (
-    <>
-      {userId && <PlantNow userId={userId} />}
-      <Dashboard data={data} />
-    </>
+    <Dashboard data={data} plantNow={userId && <PlantNow userId={userId} />} />
   );
 }

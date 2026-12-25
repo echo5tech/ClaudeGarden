@@ -1,6 +1,6 @@
 # Art direction and asset provenance
 
-`apps/web/public/art/kitchen-garden.png` is an original decorative illustration generated with the built-in image generation tool for this rebuild. It is not a photograph of a user’s actual garden. The UI labels it as inspiration; garden previews are schematic overviews, not literal plant coordinates.
+`apps/web/public/art/kitchen-garden.webp` is an original decorative illustration generated with the built-in image generation tool for this rebuild, stored as a 1536x1024 WebP (the 3.1 MB PNG original is in Git history at commit 891183a). It is not a photograph of a user’s actual garden. The UI labels it as inspiration; garden previews are schematic overviews, not literal plant coordinates.
 
 Final prompt:
 

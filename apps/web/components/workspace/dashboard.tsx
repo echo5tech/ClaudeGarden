@@ -25,9 +25,12 @@ import { PlantDetailDialog } from "./library";
 export function Dashboard({
   data,
   onToggle,
+  plantNow,
 }: {
   data: Workspace;
   onToggle?: ToggleTask;
+  /** What to plant this week, rendered on the server for signed-in gardeners. */
+  plantNow?: React.ReactNode;
 }) {
   const [selected, setSelected] = useState<Plant | null>(null);
   const path = (value: string) => workspacePath(data.mode, value);
@@ -65,7 +68,7 @@ export function Dashboard({
       </div>
       <section className="garden-hero">
         <Image
-          src="/art/kitchen-garden.png"
+          src="/art/kitchen-garden.webp"
           alt=""
           fill
           sizes="(max-width: 800px) 100vw, 75vw"
@@ -144,6 +147,7 @@ export function Dashboard({
           ))}
         </div>
       )}
+      {plantNow && <div className="mt-6">{plantNow}</div>}
       <div className="dashboard-columns">
         <div className="dashboard-main">
           <section>
