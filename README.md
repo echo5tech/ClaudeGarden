@@ -26,11 +26,16 @@ Configure the sign-in callback for your origin at `/auth/callback`. The existing
 
 - `/`: welcome for visitors; Today dashboard for signed-in gardeners.
 - `/gardens`: garden creation, every saved bed, new beds, and confirmed deletion.
-- `/plants`: searchable plant library with filters and plant detail dialogs.
+- `/plants`: plant library searched, filtered and paged in the database, with a page for every plant.
 - `/tasks`: care tasks with completion, reopening, and failure feedback.
 - `/calendar`: navigable care calendar plus the existing planting/harvest forecast.
 - `/designer?garden=…&bed=…`: drag-and-drop bed design with keyboard additions, spacing checks, and saved layouts.
-- `/explore`, `/botanist`, `/settings`: community, garden advice, and account setup.
+- `/community`, `/posts/…`: the feed from gardeners you follow and public gardens, with photos, likes, comments, reporting and blocking.
+- `/explore`, `/u/…`: public gardens, gardener search, profiles and follows.
+- `/notifications`: follows, likes and comments, with an unread count in the menu.
+- `/botanist`: garden advice, limited to 50 messages a day by the database.
+- `/profile`, `/settings`: your public page, growing zone, avatar and account deletion.
+- `/auth/forgot`, `/auth/reset`, `/terms`, `/privacy`: password reset and legal pages.
 - `/demo`: isolated interactive sample workspace.
 
 ## Verify
@@ -49,8 +54,10 @@ Browser tests launch the web app on port 3100 with no backend configured. They c
 
 ## Architecture and roadmap
 
-`apps/web` uses Next.js 16, React 19, Tailwind 4, Base UI dialogs, and Zustand for bed design. Server-side workspace loaders and authenticated actions map the existing database to shared screen components. No schema migration is required for the web rebuild.
+`apps/web` uses Next.js 16, React 19, Tailwind 4, Base UI dialogs, and Zustand for bed design. Server-side workspace loaders and authenticated actions map the existing database to shared screen components. Signed-in pages read the gardener's own time zone from their profile, so "today" matches their reminders.
 
 `apps/mobile` remains the Expo app, and `packages/shared` supplies domain calculations across platforms. Read [the rebuild plan](docs/REBUILD-PLAN.md) for product priorities, the design system, staged delivery, and release acceptance. [Verification notes](docs/VERIFICATION.md) record what was actually tested.
 
-The dashboard's [botanical artwork](apps/web/public/art/kitchen-garden.png) was generated for this app. [Asset provenance](docs/ASSETS.md) records the prompt and use.
+The dashboard's [botanical artwork](apps/web/public/art/kitchen-garden.webp) was generated for this app. [Asset provenance](docs/ASSETS.md) records the prompt and use.
+
+Before a release, work through [the go-live checklist](docs/DEPLOY.md). To undo one, see [the rollback notes](docs/ROLLBACK.md).

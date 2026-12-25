@@ -1,4 +1,26 @@
-# Rebuild verification
+# Verification
+
+> The integration branch that joins this rebuild to the July feature branch has
+> its own results in [Integration](#integration-december-2026). The sections
+> under "Rebuild" describe the September web branch alone.
+
+## Integration, December 2026
+
+Run on December 25, 2026 in a Linux container without Docker or a browser.
+
+| Check | Result |
+|---|---|
+| Types, lint, unit tests, production web build | PASS |
+| All migrations and the seed on a clean Postgres 16, with stand-ins for Supabase's auth, storage, Vault and HTTP schemas | PASS |
+| `supabase/tests/rls_visibility.test.sql` and `account_safety.test.sql`, same database | PASS |
+| `deno check` of `botanist-chat` | PASS |
+| `deno check` of `send-push`, `permapeople-sync`, `trefle-sync`, `perenual-sync` | FAIL: type errors that predate this branch; the CI job is advisory |
+| Browser tests | Not run in the container; see the `web-browser` CI job |
+| Migrations and pgTAP suites on real Supabase images | Not run in the container; see the `db-lint` CI job |
+| Hosted Supabase: sign-up mail, sessions, Storage, Realtime, Edge Functions | PENDING, needs a staging project |
+| iOS and Android devices | PENDING |
+
+# Rebuild, September 2026
 
 Verified locally on September 6, 2026 with Node 22.23.2 and pnpm 9.0.0. The web preview uses the production build on port 3101.
 
@@ -24,7 +46,7 @@ The bed persistence regression tests use a mocked Supabase client. They check st
 
 ## Known implementation limits
 
-Bed saving uses multiple requests. IDs and dates are preserved and destructive steps follow successful upsert, but partial saves remain possible on network failure; an atomic database RPC is planned. The live workspace fetches up to 500 plants and 500 tasks; a larger catalog/history needs pagination. Demo edits persist only in the current browser, and the demo supports one editable bed per sample garden. Calendar day boundaries follow the runtime date; a profile timezone is a future enhancement.
+Bed saving uses multiple requests. IDs and dates are preserved and destructive steps follow successful upsert, but partial saves remain possible on network failure; an atomic database RPC is planned. The plant library is now paged in the database. The live workspace loads the 500 newest pending tasks and the last 30 days of finished ones. Demo edits persist only in the current browser, and the demo supports one editable bed per sample garden. Calendar days follow the profile's time zone; the demo follows the browser's date.
 
 ## Reproduce browser checks
 

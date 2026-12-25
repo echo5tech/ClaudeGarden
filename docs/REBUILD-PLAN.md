@@ -1,5 +1,10 @@
 # WeGarden rebuild
 
+> Written for the September 2026 web branch. That branch has since been merged
+> onto the July feature branch, which does add migrations and brings the feed,
+> profiles, notifications, moderation and account deletion described in the
+> README. Where the two disagree, `CLAUDE.md` and the README are current.
+
 ## Product direction
 
 WeGarden helps a home gardener turn a patch of space into a growing habit: plan a bed, choose plants, do the next care task, and learn from other gardeners. The default screen should answer “What needs my attention?” and provide one clear next action.

@@ -28,7 +28,8 @@ pnpm mobile                   # apps/mobile only (Expo dev server)
 pnpm build                    # turbo build all apps
 pnpm check-types              # turbo tsc --noEmit across the workspace
 pnpm lint                     # turbo lint across the workspace
-pnpm test                     # turbo test (Vitest unit tests in packages/shared)
+pnpm test                     # turbo test (Vitest unit tests in packages/shared and apps/web)
+pnpm --filter @garden/web test:e2e   # Playwright against the demo; no backend needed
 
 pnpm db:start                 # boot local Supabase stack (Docker required)
 pnpm db:stop                  # stop the stack
@@ -72,6 +73,14 @@ If `db:types` produces a diff after a feature branch, the new generated file mus
   - Mobile: `AsyncStorage` (set up in `apps/mobile/src/lib/supabase.ts`)
 - `packages/shared` — platform-agnostic domain logic. **No DOM, no RN imports.** Modules: `schemas/` (Zod), `zone/` (frost dates), `tasks/` (cadence rules), `spacing/` (footprint/collision), `permapeople/` (catalog adapter), `account/` (account deletion).
 - `packages/config` — shared tsconfig + eslint configs, consumed via `extends`.
+
+### Web shell and design
+- `components/workspace/` holds the shell, the Today, gardens, library, tasks and calendar screens, and their primitives (`PageHeading`, `EmptyState`, `Pagination`). Signed-in routes and `/demo/*` render the same screens; only the data source differs. `/demo` never writes to Supabase.
+- Signed-in data comes from `lib/workspace/load.ts` and `load-library.ts`. "Today" there is the gardener's date in `profiles.timezone`, not the server's.
+- A new page needs three things: a link in `components/workspace/shell.tsx`, a `PageHeading` inside `page-wrap`, and, if private, an entry in `proxy.ts`.
+- The feed lives at `/community`; `/` is Today for gardeners and the welcome page for visitors.
+- The design is light only. `FORCED_THEME` in `components/theme-provider.tsx` is the switch to change once dark styles exist.
+- Crowded beds save with a warning. `REFUSE_CROWDED_BEDS` in `components/designer/use-designer-store.ts` turns the warning into a block.
 
 ### shadcn/ui is web-only
 Components in `apps/web/components/ui/` are copy-pasted (not a dep) and own their code. Add new ones with `pnpm dlx shadcn@latest add <component>` from `apps/web/`. **Mobile cannot consume these** — Radix + Tailwind require the DOM. Mobile builds its own components using NativeWind (already configured in the Expo template at `apps/mobile/src/global.css`).
