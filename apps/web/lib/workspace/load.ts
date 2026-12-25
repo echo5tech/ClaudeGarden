@@ -46,7 +46,9 @@ export const loadWorkspace = cache(async (): Promise<Workspace> => {
     .select(PLANT_COLUMNS)
     .order("common_name")
     .limit(DASHBOARD_PLANTS);
-  if (plants.error)
+  // The welcome page only decorates itself with plants, so visitors still get it
+  // when the catalog is out of reach.
+  if (plants.error && user)
     throw new Error("The plant library could not be loaded. Please try again.");
   result.plants = (plants.data ?? []) as Plant[];
   if (!user) return result;

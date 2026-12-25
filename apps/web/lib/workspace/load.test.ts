@@ -81,6 +81,18 @@ describe("loadWorkspace", () => {
     expect(taskQueries[1].calls).toContainEqual(["gte", "due_date", "2026-11-25"]);
   });
 
+  it("greets visitors without the catalog, but tells a gardener it failed", async () => {
+    const failing = (user: { id: string } | null) => {
+      const answer = Promise.resolve({ data: null, error: { message: "down" } });
+      const query = { select: () => query, order: () => query, limit: () => answer };
+      return { auth: { getUser: async () => ({ data: { user } }) }, from: () => query };
+    };
+    mocks.createClient.mockResolvedValue(failing(null));
+    expect(await loadWorkspace()).toMatchObject({ mode: "guest", plants: [] });
+    mocks.createClient.mockResolvedValue(failing({ id: "me" }));
+    await expect(loadWorkspace()).rejects.toThrow("plant library");
+  });
+
   it("asks only for the gardener's own gardens, without removed plants", async () => {
     const db = fakeDb((table) => (table === "profiles" ? null : []));
     mocks.createClient.mockResolvedValue(db);
