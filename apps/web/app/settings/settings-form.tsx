@@ -111,7 +111,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
           <form action={identityAction} className="flex flex-col gap-4">
             <div className="flex items-center gap-4">
               <Avatar url={avatarUrl} name={profile.display_name} size={56} />
-              <label className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer transition-colors">
+              <label className="text-sm text-muted-foreground hover:text-foreground cursor-pointer transition-colors">
                 {avatarUploading ? "Uploading…" : "Change photo"}
                 <input
                   type="file"
@@ -135,7 +135,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
                 placeholder="your_handle"
                 aria-describedby="username-hint"
               />
-              <p id="username-hint" className="text-xs text-zinc-400">
+              <p id="username-hint" className="text-xs text-muted-foreground">
                 3–30 characters: lowercase letters, numbers, underscores.
               </p>
             </div>
@@ -149,7 +149,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
                 maxLength={500}
                 defaultValue={profile.bio ?? ""}
                 placeholder="Tell other gardeners what you grow…"
-                className="w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 resize-none dark:bg-input/30"
+                className="w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 resize-none"
               />
             </div>
 
@@ -159,7 +159,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
               </p>
             )}
             {identityState?.success && (
-              <p className="text-sm text-green-600 dark:text-green-400" role="status">
+              <p className="text-sm text-primary" role="status">
                 Profile updated.
               </p>
             )}
@@ -201,7 +201,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
               </p>
             )}
             {nameState?.success && (
-              <p className="text-sm text-green-600 dark:text-green-400" role="status">
+              <p className="text-sm text-primary" role="status">
                 Display name updated.
               </p>
             )}
@@ -224,19 +224,25 @@ export function SettingsForm({ profile }: { profile: Profile }) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={zoneAction} className="flex flex-col gap-4">
-            <input
-              type="hidden"
-              name="timezone"
-              value={Intl.DateTimeFormat().resolvedOptions().timeZone}
-            />
+          <form
+            action={(formData) => {
+              // Read at submit time: a hidden input would carry the time zone
+              // of the server that rendered the page.
+              formData.set(
+                "timezone",
+                Intl.DateTimeFormat().resolvedOptions().timeZone,
+              );
+              zoneAction(formData);
+            }}
+            className="flex flex-col gap-4"
+          >
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="hardiness_zone">Zone</Label>
               <select
                 id="hardiness_zone"
                 name="hardiness_zone"
                 defaultValue={profile.hardiness_zone ?? ""}
-                className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30"
+                className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
               >
                 <option value="" disabled>
                   Select a zone…
@@ -261,7 +267,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
               </p>
             )}
             {zoneState?.success && (
-              <p className="text-sm text-green-600 dark:text-green-400" role="status">
+              <p className="text-sm text-primary" role="status">
                 Zone saved.
               </p>
             )}

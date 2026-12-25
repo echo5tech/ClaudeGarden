@@ -17,7 +17,7 @@ export async function followUser(formData: FormData) {
     .from("follows")
     .insert({ follower_id: user.id, followee_id: followeeId });
   revalidatePath(path);
-  revalidatePath("/"); // the home feed changes with the follow graph
+  revalidatePath("/community"); // the feed changes with the follow graph
 }
 
 export async function unfollowUser(formData: FormData) {
@@ -35,7 +35,7 @@ export async function unfollowUser(formData: FormData) {
     .eq("follower_id", user.id)
     .eq("followee_id", followeeId);
   revalidatePath(path);
-  revalidatePath("/");
+  revalidatePath("/community");
 }
 
 // Post creation moved to app/social/actions.ts#createFeedPost (supports

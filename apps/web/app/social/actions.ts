@@ -44,7 +44,7 @@ export async function addComment(formData: FormData) {
 
 export async function deleteComment(formData: FormData) {
   const commentId = formData.get('commentId') as string;
-  const path = (formData.get('path') as string | null) ?? '/';
+  const path = (formData.get('path') as string | null) ?? '/community';
   if (!commentId) return;
 
   const { supabase, user } = await requireUser();
@@ -69,7 +69,8 @@ export async function createFeedPost(formData: FormData) {
     body,
     image_url: imageUrl,
   });
-  revalidatePath(gardenId ? `/explore/${gardenId}` : '/');
+  revalidatePath('/community');
+  if (gardenId) revalidatePath(`/explore/${gardenId}`);
 }
 
 export async function reportContent(formData: FormData) {
@@ -89,7 +90,7 @@ export async function reportContent(formData: FormData) {
 
 export async function blockUser(formData: FormData) {
   const blockedId = formData.get('blockedId') as string;
-  const path = (formData.get('path') as string | null) ?? '/';
+  const path = (formData.get('path') as string | null) ?? '/community';
   if (!blockedId) return;
 
   const { supabase, user } = await requireUser();
@@ -101,7 +102,7 @@ export async function blockUser(formData: FormData) {
 
 export async function unblockUser(formData: FormData) {
   const blockedId = formData.get('blockedId') as string;
-  const path = (formData.get('path') as string | null) ?? '/';
+  const path = (formData.get('path') as string | null) ?? '/community';
   if (!blockedId) return;
 
   const { supabase, user } = await requireUser();
