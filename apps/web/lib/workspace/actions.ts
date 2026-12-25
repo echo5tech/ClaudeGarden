@@ -17,6 +17,8 @@ export async function setCareTaskStatus(id: string, done: boolean) {
       .update({ status: done ? "done" : "pending" })
       .eq("id", id)
       .eq("user_id", user.id)
+      // A skipped task belongs to a removed plant and stays skipped.
+      .neq("status", "skipped")
       .select("id")
       .single();
     if (error || !data)

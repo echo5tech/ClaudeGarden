@@ -43,6 +43,29 @@ export function parseDay(value: string) {
   const [year, month, day] = value.split("-").map(Number);
   return new Date(year, month - 1, day);
 }
+/** The calendar day it is right now in an IANA time zone, as YYYY-MM-DD. */
+export function dayKeyInZone(date: Date, timeZone: string | null | undefined) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: timeZone || "UTC",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(date);
+    const part = (type: string) =>
+      parts.find((item) => item.type === type)?.value;
+    return `${part("year")}-${part("month")}-${part("day")}`;
+  } catch {
+    // An unknown zone name must not take the whole workspace down.
+    return dayKeyInZone(date, "UTC");
+  }
+}
+/** Shift a YYYY-MM-DD day by whole days. */
+export function shiftDay(day: string, days: number) {
+  const date = parseDay(day);
+  date.setDate(date.getDate() + days);
+  return dayKey(date);
+}
 export function dayKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }

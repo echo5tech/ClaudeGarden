@@ -1,13 +1,35 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import type { Workspace, Garden } from "./types";
-import { dayKey } from "./types";
+import type { CareTask, Garden, Plant, Workspace } from "./types";
+import { dayKeyInZone, shiftDay } from "./types";
+
+export const PLANT_COLUMNS =
+  "id, common_name, scientific_name, days_to_harvest, spacing_inches, sun_exposure, water_needs, zones";
+
+/** Plants shown on Today. The library pages through the catalog itself. */
+const DASHBOARD_PLANTS = 3;
+/** How far back completed tasks stay in the workspace. */
+const COMPLETED_TASK_DAYS = 30;
+/** Per status, newest first, so today's tasks survive a long backlog. */
+const TASK_LIMIT = 500;
+
+interface TaskRow {
+  id: string;
+  task_type: CareTask["task_type"];
+  due_date: string;
+  status: string;
+  bed_plants: {
+    plants: { common_name: string } | null;
+    beds: { gardens: { name: string } | null } | null;
+  } | null;
+}
 
 export const loadWorkspace = cache(async (): Promise<Workspace> => {
+  const now = new Date();
   const result: Workspace = {
     mode: "guest",
-    today: dayKey(new Date()),
+    today: dayKeyInZone(now, "UTC"),
     name: "",
     zone: null,
     plants: [],
@@ -21,21 +43,37 @@ export const loadWorkspace = cache(async (): Promise<Workspace> => {
   } = await db.auth.getUser();
   const plants = await db
     .from("plants")
-    .select(
-      "id, common_name, scientific_name, days_to_harvest, spacing_inches, sun_exposure, water_needs, zones",
-    )
+    .select(PLANT_COLUMNS)
     .order("common_name")
-    .limit(500);
+    .limit(DASHBOARD_PLANTS);
   if (plants.error)
     throw new Error("The plant library could not be loaded. Please try again.");
-  result.plants = plants.data ?? [];
+  result.plants = (plants.data ?? []) as Plant[];
   if (!user) return result;
-  const [profile, gardens, tasks] = await Promise.all([
+
+  // The gardener's own time zone decides what "today" is, as it does for the
+  // task generator and the reminder push.
+  const profile = await db
+    .from("profiles")
+    .select("display_name, hardiness_zone, timezone")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const today = dayKeyInZone(now, profile.data?.timezone);
+
+  // Skipped tasks (removed plants) are never loaded, so no screen can count,
+  // complete or reopen them.
+  const taskQuery = (status: "pending" | "done") =>
     db
-      .from("profiles")
-      .select("display_name, hardiness_zone")
+      .from("tasks")
+      .select(
+        "id, task_type, due_date, status, bed_plants(plants(common_name), beds(gardens(name)))",
+      )
       .eq("user_id", user.id)
-      .maybeSingle(),
+      .eq("status", status)
+      .order("due_date", { ascending: false })
+      .limit(TASK_LIMIT);
+
+  const [gardens, pending, done] = await Promise.all([
     db
       .from("gardens")
       .select(
@@ -44,33 +82,31 @@ export const loadWorkspace = cache(async (): Promise<Workspace> => {
       .eq("user_id", user.id)
       .is("beds.bed_plants.removed_at", null)
       .order("created_at", { ascending: false }),
-    db
-      .from("tasks")
-      .select(
-        "id, task_type, due_date, status, bed_plants(plants(common_name), beds(gardens(name)))",
-      )
-      .neq("status", "skipped")
-      .eq("user_id", user.id)
-      .order("due_date")
-      .limit(500),
+    taskQuery("pending"),
+    taskQuery("done").gte("due_date", shiftDay(today, -COMPLETED_TASK_DAYS)),
   ]);
-  if (profile.error || gardens.error || tasks.error)
+  if (profile.error || gardens.error || pending.error || done.error)
     throw new Error(
       "Your garden workspace could not be loaded. Please try again.",
     );
+
+  const tasks = [...(pending.data ?? []), ...(done.data ?? [])] as TaskRow[];
   return {
     ...result,
     mode: "live",
+    today,
     name: profile.data?.display_name ?? "gardener",
     zone: profile.data?.hardiness_zone ?? null,
     gardens: (gardens.data ?? []) as Garden[],
-    tasks: (tasks.data ?? []).map((task) => ({
-      id: task.id,
-      task_type: task.task_type,
-      due_date: task.due_date,
-      status: task.status,
-      plantName: task.bed_plants?.plants?.common_name ?? "Plant",
-      gardenName: task.bed_plants?.beds?.gardens?.name ?? "Garden",
-    })),
+    tasks: tasks
+      .map((task) => ({
+        id: task.id,
+        task_type: task.task_type,
+        due_date: task.due_date,
+        status: task.status,
+        plantName: task.bed_plants?.plants?.common_name ?? "Plant",
+        gardenName: task.bed_plants?.beds?.gardens?.name ?? "Garden",
+      }))
+      .sort((a, b) => a.due_date.localeCompare(b.due_date)),
   };
 });

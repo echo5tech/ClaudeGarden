@@ -238,8 +238,8 @@ export default async function CalendarPage() {
 
   // ── 3-month rolling window ────────────────────────────────────────────────
 
-  const today = new Date();
   const workspace = await loadWorkspace();
+  const today = parseDate(workspace.today);
   const months: Array<{ year: number; month: number }> = [];
   for (let i = 0; i < 3; i++) {
     const d = new Date(today.getFullYear(), today.getMonth() + i, 1);
