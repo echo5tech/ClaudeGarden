@@ -6,7 +6,9 @@
 
 ## Integration, December 2026
 
-Run on December 25, 2026 in a Linux container without Docker or a browser.
+Run on December 25, 2026, in a Linux container and in GitHub Actions on the
+`integrate/wegarden` branch. The browser tests use the demo and signed-out pages;
+no test here signs in to a real account.
 
 | Check | Result |
 |---|---|
@@ -15,8 +17,8 @@ Run on December 25, 2026 in a Linux container without Docker or a browser.
 | `supabase/tests/rls_visibility.test.sql` and `account_safety.test.sql`, same database | PASS |
 | `deno check` of `botanist-chat` | PASS |
 | `deno check` of `send-push`, `permapeople-sync`, `trefle-sync`, `perenual-sync` | FAIL: type errors that predate this branch; the CI job is advisory |
-| Browser tests | Not run in the container; see the `web-browser` CI job |
-| Migrations and pgTAP suites on real Supabase images | Not run in the container; see the `db-lint` CI job |
+| All 11 browser tests, in the `web-browser` CI job: the nine from September plus private-page redirects and accessible, phone-width legal and account pages | PASS |
+| Migrations, `supabase db lint` and both pgTAP suites (37 checks) on real Supabase images, in the `db-lint` CI job | PASS |
 | Hosted Supabase: sign-up mail, sessions, Storage, Realtime, Edge Functions | PENDING, needs a staging project |
 | iOS and Android devices | PENDING |
 
