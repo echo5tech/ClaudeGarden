@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
   const plantNames: string[] = [];
   if (plantsResult.data) {
     const seen = new Set<string>();
-    for (const row of plantsResult.data as Array<{ plants: { common_name: string } | null }>) {
+    for (const row of plantsResult.data as unknown as Array<{ plants: { common_name: string } | null }>) {
       const name = row.plants?.common_name;
       if (name && !seen.has(name)) {
         seen.add(name);
