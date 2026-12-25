@@ -64,15 +64,17 @@ Deno.serve(async (req: Request) => {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  // Rate limit: count this user's messages over the last 24 h (RLS already
-  // scopes chat_messages to their own sessions).
-  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count: recentCount } = await supabase
-    .from("chat_messages")
-    .select("*", { count: "exact", head: true })
-    .eq("role", "user")
-    .gte("created_at", dayAgo);
-  if ((recentCount ?? 0) >= DAILY_MESSAGE_LIMIT) {
+  // Rate limit: counted in a table users cannot write to, so deleting chat
+  // history does not reset it. Refuse if the count is unavailable, because the
+  // cap is what bounds the API bill.
+  const { data: allowed, error: limitError } = await supabase.rpc(
+    "use_botanist_message",
+    { daily_limit: DAILY_MESSAGE_LIMIT },
+  );
+  if (limitError) {
+    return new Response("The botanist is unavailable right now.", { status: 503 });
+  }
+  if (!allowed) {
     return new Response(
       "Daily message limit reached — the botanist will be back tomorrow.",
       { status: 429 },
@@ -116,6 +118,7 @@ Deno.serve(async (req: Request) => {
       .from("bed_plants")
       .select("plants!inner(common_name), beds!inner(gardens!inner(user_id))")
       .eq("beds.gardens.user_id", user.id)
+      .is("removed_at", null)
       .limit(20),
     supabase
       .from("chat_messages")
