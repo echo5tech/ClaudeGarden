@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // Authed-only surfaces have nothing useful for crawlers.
-      disallow: ['/auth', '/settings', '/tasks', '/calendar', '/notifications', '/designer'],
+      disallow: ['/auth', '/settings', '/tasks', '/calendar', '/notifications', '/designer', '/community', '/profile'],
     },
     sitemap: process.env.NEXT_PUBLIC_SITE_URL
       ? `${process.env.NEXT_PUBLIC_SITE_URL}/sitemap.xml`

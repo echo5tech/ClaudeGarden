@@ -14,6 +14,7 @@ const PROTECTED_ROUTES = [
   "/explore",
   "/community",
   "/notifications",
+  "/profile",
   "/posts",
   "/u",
 ];

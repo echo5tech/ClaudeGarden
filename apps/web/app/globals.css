@@ -104,6 +104,7 @@ p {
   padding: 34px 18px 0;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
 }
 .wordmark {
   display: flex;
@@ -288,6 +289,44 @@ p {
   font-size: 10px;
   font-weight: 500;
   white-space: nowrap;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.topbar-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  width: 36px;
+  border-radius: 8px;
+  color: #5c684f;
+}
+.topbar-bell:hover {
+  background: #edf1e5;
+}
+.topbar-bell .unread-badge {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+}
+.unread-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #97452f;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+.sidebar-link .unread-badge {
+  margin-left: auto;
 }
 .demo-banner {
   display: flex;
@@ -1051,6 +1090,15 @@ p {
   font-size: 10px;
   color: #5c684f;
   border-top: 1px solid #e7ebdf;
+}
+.workspace-footer nav {
+  display: flex;
+  gap: 14px;
+  margin-left: 14px;
+}
+.workspace-footer nav a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .workspace-footer > span {
   margin-left: auto;
@@ -1861,9 +1909,13 @@ p {
   .topbar-search {
     display: none;
   }
-  .topbar-account {
+  .topbar-account,
+  .topbar-actions {
     margin-left: auto;
     font-size: 10px;
+  }
+  .topbar-actions {
+    gap: 10px;
   }
   .demo-banner {
     padding: 9px 22px;

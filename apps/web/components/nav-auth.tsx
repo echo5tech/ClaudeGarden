@@ -29,7 +29,7 @@ export function NavAuth() {
 
   if (!signedIn) {
     return (
-      <Link href="/auth" className="topbar-account ml-auto">
+      <Link href="/auth" className="topbar-account">
         Sign in
       </Link>
     );
@@ -46,7 +46,7 @@ export function NavAuth() {
     <button
       type="button"
       onClick={handleSignOut}
-      className="topbar-account ml-auto"
+      className="topbar-account"
     >
       Sign out
     </button>

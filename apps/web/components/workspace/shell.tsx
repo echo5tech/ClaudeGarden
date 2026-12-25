@@ -17,20 +17,50 @@ import {
   Settings2,
   Sparkles,
   Sprout,
+  Bell,
+  UserRound,
+  UsersRound,
   X,
 } from "lucide-react";
 import { NavAuth } from "@/components/nav-auth";
+import {
+  NotificationsBell,
+  UnreadBadge,
+} from "@/components/notifications-bell";
+import { useUnreadNotifications } from "@/components/use-unread-notifications";
 
-const links = [
+const gardenLinks = [
   { href: "/", label: "Today", icon: House },
   { href: "/gardens", label: "My gardens", icon: Grid2X2 },
   { href: "/plants", label: "Plant library", icon: Sprout },
   { href: "/tasks", label: "Care tasks", icon: CheckCheck },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
-  { href: "/community", label: "Community", icon: Compass },
-  { href: "/explore", label: "Explore", icon: Search },
-  { href: "/notifications", label: "Notifications", icon: Leaf },
 ];
+const liveLinks = [
+  ...gardenLinks,
+  { href: "/community", label: "Community", icon: UsersRound },
+  { href: "/explore", label: "Explore gardens", icon: Compass },
+  { href: "/notifications", label: "Notifications", icon: Bell },
+];
+// The demo has no feed, notifications or profiles, only sample gardens.
+const demoLinks = [
+  ...gardenLinks,
+  { href: "/explore", label: "Community", icon: Compass },
+];
+/** Names for pages that are not in the menu, for the top bar. */
+const otherPages = [
+  { href: "/designer", label: "Bed designer" },
+  { href: "/settings", label: "Settings" },
+  { href: "/botanist", label: "Garden botanist" },
+  { href: "/posts", label: "Post" },
+  { href: "/u", label: "Gardener" },
+  { href: "/auth", label: "Your account" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+];
+/** Whether a path is this page or sits below it. */
+const within = (path: string, page: string) =>
+  page === "/" ? path === "/" : path === page || path.startsWith(`${page}/`);
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const sidebarRef = useRef<HTMLElement>(null);
@@ -76,17 +106,11 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const localPath = demo ? pathname.slice(5) || "/" : pathname;
   const href = (path: string) =>
     demo ? `/demo${path === "/" ? "" : path}` : path;
+  const links = demo ? demoLinks : liveLinks;
+  const unread = useUnreadNotifications(!demo);
   const label =
-    links.find((item) =>
-      item.href === "/" ? localPath === "/" : localPath.startsWith(item.href),
-    )?.label ??
-    (localPath.startsWith("/designer")
-      ? "Bed designer"
-      : localPath.startsWith("/settings")
-        ? "Settings"
-        : localPath.startsWith("/botanist")
-          ? "Garden botanist"
-          : "Welcome");
+    [...links, ...otherPages].find((item) => within(localPath, item.href))
+      ?.label ?? "Welcome";
   return (
     <div className="workspace-shell">
       <a href="#workspace-content" className="skip-link">
@@ -125,8 +149,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         <div className="sidebar-label">YOUR GROWING SPACE</div>
         <nav aria-label="Primary navigation" className="sidebar-nav">
           {links.map(({ href: path, label: itemLabel, icon: Icon }) => {
-            const active =
-              path === "/" ? localPath === "/" : localPath.startsWith(path);
+            const active = within(localPath, path);
+            const badge = path === "/notifications" ? unread : null;
             return (
               <Link
                 key={path}
@@ -137,7 +161,14 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               >
                 <Icon size={19} strokeWidth={1.7} />
                 {itemLabel}
-                {active && <span className="active-dot" />}
+                {badge ? (
+                  <>
+                    <UnreadBadge count={badge} />
+                    <span className="sr-only">, {badge} unread</span>
+                  </>
+                ) : (
+                  active && <span className="active-dot" />
+                )}
               </Link>
             );
           })}
@@ -169,6 +200,16 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <Settings2 size={19} />
             Settings
           </Link>
+          {!demo && (
+            <Link
+              className="sidebar-link"
+              href="/profile"
+              onClick={() => setMenuOpen(false)}
+            >
+              <UserRound size={19} />
+              Your profile
+            </Link>
+          )}
           <div className="sidebar-account">
             <span className="account-avatar">
               <Leaf size={18} />
@@ -215,7 +256,10 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               Create an account <ArrowUpRight size={14} />
             </Link>
           ) : (
-            <NavAuth />
+            <div className="topbar-actions">
+              <NotificationsBell unread={unread} />
+              <NavAuth />
+            </div>
           )}
         </header>
         {demo && (
@@ -233,7 +277,10 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         </div>
         <footer className="workspace-footer">
           <Sprout size={15} /> Good things take a little growing.
-          <Link href="/terms">Terms</Link> <Link href="/privacy">Privacy</Link>
+          <nav aria-label="Legal">
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+          </nav>
           <span>WeGarden</span>
         </footer>
       </div>
