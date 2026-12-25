@@ -14,10 +14,12 @@ design, up to migration `20261225220000_account_safety.sql`.
 ## Web
 
 Republish the previous deploy in Netlify. The June web app reads tables and
-columns that still exist, so it runs against the new schema with two caveats:
+columns that still exist, so it runs against the new schema with three caveats:
 
 - it doesn't know about blocks, takedowns or notifications, but the database
   still enforces blocks and takedowns for it;
+- its bed designer ignores `removed_at`: plants taken out of a bed reappear, and
+  saving there deletes rows for good, along with their tasks and photos' links;
 - followers can no longer open private gardens, whichever web app is live.
 
 Nothing here has been rehearsed. Try the previous deploy against staging once
