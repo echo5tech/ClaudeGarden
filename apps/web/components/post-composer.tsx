@@ -63,14 +63,14 @@ export function PostComposer({ gardenId, placeholder }: PostComposerProps) {
         rows={3}
         maxLength={2000}
         placeholder={placeholder ?? 'Share a tip, update, or question…'}
-        className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400 resize-none"
+        className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
         required
       />
       <div className="flex items-center gap-3 mt-2">
         <Button type="submit" size="sm" disabled={submitting}>
           {submitting ? 'Posting…' : 'Post'}
         </Button>
-        <label className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer transition-colors">
+        <label className="text-xs text-muted-foreground hover:text-foreground cursor-pointer transition-colors">
           📷 {fileName ?? 'Add photo'}
           <input
             ref={fileRef}

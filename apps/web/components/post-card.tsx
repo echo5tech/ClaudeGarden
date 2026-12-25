@@ -44,7 +44,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className="rounded-full bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 inline-flex items-center justify-center font-medium shrink-0"
+      className="rounded-full bg-accent text-accent-foreground inline-flex items-center justify-center font-medium shrink-0"
       style={{ width: size, height: size, fontSize: size * 0.45 }}
     >
       {name.slice(0, 1).toUpperCase()}
@@ -58,13 +58,13 @@ export function PostCard({ post, path }: { post: FeedPost; path: string }) {
   const profileHref = author?.username ? `/u/${author.username}` : null;
 
   return (
-    <article className="border rounded-lg px-4 py-3 text-sm">
+    <article className="paper-card px-5 py-4 text-sm">
       <div className="flex items-center gap-2 mb-2">
         {profileHref ? (
           <Link href={profileHref} className="flex items-center gap-2 hover:opacity-80">
             <Avatar url={author?.avatar_url ?? null} name={authorName} size={28} />
             <span className="font-medium">{authorName}</span>
-            <span className="text-zinc-400 text-xs">@{author?.username}</span>
+            <span className="text-muted-foreground text-xs">@{author?.username}</span>
           </Link>
         ) : (
           <div className="flex items-center gap-2">
@@ -72,10 +72,10 @@ export function PostCard({ post, path }: { post: FeedPost; path: string }) {
             <span className="font-medium">{authorName}</span>
           </div>
         )}
-        <span className="text-zinc-400 text-xs ml-auto">{timeAgo(post.created_at)}</span>
+        <span className="text-muted-foreground text-xs ml-auto">{timeAgo(post.created_at)}</span>
       </div>
 
-      <p className="text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">{post.body}</p>
+      <p className="text-foreground whitespace-pre-wrap">{post.body}</p>
 
       {post.image_url && (
         <div className="mt-3 relative w-full overflow-hidden rounded-lg" style={{ maxHeight: 480 }}>
@@ -92,7 +92,7 @@ export function PostCard({ post, path }: { post: FeedPost; path: string }) {
       {post.gardens && (
         <Link
           href={`/explore/${post.gardens.id}`}
-          className="inline-block mt-2 text-xs px-2 py-1 rounded-full bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 hover:opacity-80"
+          className="inline-block mt-2 text-xs px-2 py-1 rounded-full bg-accent text-accent-foreground hover:opacity-80"
         >
           🌱 {post.gardens.name}
         </Link>
@@ -107,7 +107,7 @@ export function PostCard({ post, path }: { post: FeedPost; path: string }) {
         />
         <Link
           href={`/posts/${post.id}`}
-          className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           💬 {post.commentCount > 0 ? post.commentCount : ''}{' '}
           {post.commentCount === 1 ? 'comment' : 'comments'}

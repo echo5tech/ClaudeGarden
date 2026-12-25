@@ -17,7 +17,7 @@
   --color-secondary: #edf0e7;
   --color-secondary-foreground: #355747;
   --color-muted: #f0f1ea;
-  --color-muted-foreground: #6f766a;
+  --color-muted-foreground: #5c684f;
   --color-accent: #e9efdf;
   --color-accent-foreground: #2e503e;
   --color-destructive: #a94333;
@@ -1599,6 +1599,38 @@ p {
 }
 .narrow-page {
   max-width: 840px;
+}
+.display-title {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: -0.7px;
+  line-height: 1.35;
+}
+.section-title {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: 20px;
+  letter-spacing: -0.4px;
+  margin-bottom: 16px;
+}
+.account-card {
+  background: #fffefa;
+  padding: 12px;
+}
+.legal-copy {
+  padding: 30px 34px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.legal-copy > * + * {
+  margin-top: 16px;
+}
+.legal-copy h2 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 18px;
+  padding-top: 10px;
 }
 .settings-demo {
   padding: 26px;

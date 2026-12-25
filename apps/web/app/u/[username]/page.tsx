@@ -94,16 +94,16 @@ export default async function ProfilePage({
   }>;
 
   return (
-    <main className="min-h-screen px-4 sm:px-8 py-10 max-w-2xl mx-auto">
-      <header className="flex items-start gap-4 mb-8">
+    <main className="page-wrap narrow-page">
+      <header className="paper-card flex flex-wrap items-start gap-4 p-6 mb-8">
         <Avatar url={profile.avatar_url} name={profile.display_name} size={64} />
         <div className="flex-1 min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight">{profile.display_name}</h1>
-          <p className="text-zinc-500 text-sm">@{profile.username}</p>
+          <h1 className="display-title">{profile.display_name}</h1>
+          <p className="text-muted-foreground text-sm">@{profile.username}</p>
           {profile.bio && (
             <p className="text-sm mt-2 whitespace-pre-wrap">{profile.bio}</p>
           )}
-          <p className="text-xs text-zinc-400 mt-2">
+          <p className="text-xs text-muted-foreground mt-2">
             {followerCount ?? 0} followers · {followingCount ?? 0} following
             {profile.hardiness_zone && ` · zone ${profile.hardiness_zone}`}
           </p>
@@ -111,7 +111,7 @@ export default async function ProfilePage({
         {isOwn ? (
           <Link
             href="/settings"
-            className="rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors shrink-0"
+            className="button-secondary shrink-0"
           >
             Edit profile
           </Link>
@@ -131,7 +131,7 @@ export default async function ProfilePage({
               <input type="hidden" name="path" value={path} />
               <button
                 type="submit"
-                className="text-xs text-zinc-400 hover:text-destructive transition-colors"
+                className="text-xs text-muted-foreground hover:text-destructive transition-colors"
               >
                 {isBlocked ? 'Unblock' : 'Block'}
               </button>
@@ -141,28 +141,28 @@ export default async function ProfilePage({
       </header>
 
       {isBlocked ? (
-        <p className="text-sm text-zinc-500">
+        <p className="quiet-note">
           You blocked this gardener. Their posts and gardens are hidden.
         </p>
       ) : (
         <>
           <section className="mb-10">
-            <h2 className="text-lg font-semibold mb-3">
+            <h2 className="section-title">
               Public gardens{' '}
-              <span className="text-zinc-400 font-normal text-sm">({gardenList.length})</span>
+              <span className="text-muted-foreground font-normal text-sm">({gardenList.length})</span>
             </h2>
             {gardenList.length === 0 ? (
-              <p className="text-sm text-zinc-500">No public gardens yet.</p>
+              <p className="text-sm text-muted-foreground">No public gardens yet.</p>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {gardenList.map((garden) => (
                   <li key={garden.id}>
                     <Link
                       href={`/explore/${garden.id}`}
-                      className="block border rounded-lg p-4 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
+                      className="paper-card block p-4 hover:bg-accent transition-colors"
                     >
                       <div className="font-medium text-sm">{garden.name}</div>
-                      <div className="text-xs text-zinc-400 mt-1">
+                      <div className="text-xs text-muted-foreground mt-1">
                         {garden.beds?.[0]?.count ?? 0}{' '}
                         {(garden.beds?.[0]?.count ?? 0) === 1 ? 'bed' : 'beds'}
                       </div>
@@ -174,9 +174,9 @@ export default async function ProfilePage({
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold mb-3">Posts</h2>
+            <h2 className="section-title">Posts</h2>
             {posts.length === 0 ? (
-              <p className="text-sm text-zinc-500">No posts yet.</p>
+              <p className="text-sm text-muted-foreground">No posts yet.</p>
             ) : (
               <div className="space-y-3">
                 {posts.map((post) => (

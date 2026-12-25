@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeading } from "@/components/workspace/primitives";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -50,7 +51,7 @@ export async function generateMetadata({
   const owner = (
     garden as unknown as { profiles: { display_name: string } | null } | null
   )?.profiles?.display_name;
-  const title = garden ? `${garden.name} — WeGarden` : "Garden — WeGarden";
+  const title = garden ? garden.name : "Garden";
   const description = garden
     ? `A public garden${owner ? ` by ${owner}` : ""} on WeGarden — beds, plants, and community posts.`
     : "A public garden on WeGarden.";
@@ -71,7 +72,8 @@ export default async function GardenDetailPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect(`/auth?redirectTo=${encodeURIComponent(`/explore/${gardenId}`)}`);
+  if (!user)
+    redirect(`/auth?redirectTo=${encodeURIComponent(`/explore/${gardenId}`)}`);
 
   const { data: garden } = await supabase
     .from("gardens")
@@ -117,58 +119,49 @@ export default async function GardenDetailPage({
   const path = `/explore/${gardenId}`;
 
   return (
-    <main className="min-h-screen px-4 sm:px-8 py-10 max-w-3xl mx-auto">
-      <div className="mb-4">
-        <Link
-          href="/explore"
-          className="text-sm text-zinc-400 hover:text-zinc-600 transition-colors"
-        >
-          ← Explore
-        </Link>
-      </div>
-
-      <div className="flex items-start justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">{garden.name}</h1>
-          <p className="text-zinc-500 text-sm mt-1">
-            by{" "}
-            {owner?.username ? (
-              <Link
-                href={`/u/${owner.username}`}
-                className="hover:underline underline-offset-4"
+    <main className="page-wrap narrow-page">
+      <Link href="/explore" className="text-link mb-6">
+        ← Explore gardens
+      </Link>
+      <PageHeading
+        eyebrow="A PUBLIC GARDEN"
+        title={garden.name}
+        description={`Grown by ${owner?.display_name ?? "a gardener"}`}
+      >
+        <div className="flex items-center gap-4">
+          {owner?.username && (
+            <Link href={`/u/${owner.username}`} className="text-link">
+              @{owner.username}
+            </Link>
+          )}
+          {!isOwn && (
+            <form action={isFollowing ? unfollowUser : followUser}>
+              <input type="hidden" name="followeeId" value={garden.user_id} />
+              <input type="hidden" name="path" value={path} />
+              <Button
+                type="submit"
+                variant={isFollowing ? "outline" : "default"}
+                size="sm"
               >
-                @{owner.username}
-              </Link>
-            ) : (
-              <>@{owner?.display_name ?? "Unknown"}</>
-            )}
-          </p>
+                {isFollowing ? "Unfollow" : "Follow"}
+              </Button>
+            </form>
+          )}
         </div>
-        {!isOwn && (
-          <form action={isFollowing ? unfollowUser : followUser}>
-            <input type="hidden" name="followeeId" value={garden.user_id} />
-            <input type="hidden" name="path" value={path} />
-            <Button
-              type="submit"
-              variant={isFollowing ? "outline" : "default"}
-              size="sm"
-            >
-              {isFollowing ? "Unfollow" : "Follow"}
-            </Button>
-          </form>
-        )}
-      </div>
+      </PageHeading>
 
       {/* Beds */}
       <section className="mb-10">
-        <h2 className="text-xl font-semibold mb-4">
+        <h2 className="section-title">
           Beds{" "}
-          <span className="text-zinc-400 font-normal text-base">
+          <span className="text-muted-foreground font-normal text-sm">
             ({bedList.length})
           </span>
         </h2>
         {bedList.length === 0 ? (
-          <p className="text-zinc-500 text-sm">No beds in this garden.</p>
+          <p className="text-muted-foreground text-sm">
+            No beds in this garden.
+          </p>
         ) : (
           <ul className="space-y-3">
             {bedList.map((bed) => (
@@ -192,7 +185,7 @@ export default async function GardenDetailPage({
                             <li key={bp.id}>
                               <Link
                                 href={`/plants/${bp.plants.id}`}
-                                className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 hover:opacity-80 transition-opacity"
+                                className="text-xs px-2 py-1 rounded-full bg-accent text-accent-foreground hover:opacity-80 transition-opacity"
                               >
                                 {bp.plants.common_name}
                               </Link>
@@ -211,7 +204,7 @@ export default async function GardenDetailPage({
 
       {/* Posts */}
       <section>
-        <h2 className="text-xl font-semibold mb-4">Community posts</h2>
+        <h2 className="section-title">Community posts</h2>
 
         <PostComposer
           gardenId={gardenId}
@@ -219,7 +212,9 @@ export default async function GardenDetailPage({
         />
 
         {posts.length === 0 ? (
-          <p className="text-zinc-500 text-sm">No posts yet. Be the first!</p>
+          <p className="text-muted-foreground text-sm">
+            No posts yet. Be the first!
+          </p>
         ) : (
           <div className="space-y-3">
             {posts.map((post) => (

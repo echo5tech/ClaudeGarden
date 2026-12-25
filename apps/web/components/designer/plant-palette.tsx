@@ -28,7 +28,7 @@ function PaletteTile({ plant }: { plant: CatalogPlant }) {
         {...attributes}
         className={cn(
           "min-w-0 flex-1 flex items-center gap-3 px-3 py-2.5 rounded-lg border cursor-grab active:cursor-grabbing",
-          "select-none transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800",
+          "select-none transition-colors hover:bg-accent",
           isDragging && "opacity-40",
         )}
         style={{ touchAction: "none" }}
@@ -43,7 +43,7 @@ function PaletteTile({ plant }: { plant: CatalogPlant }) {
           <p className="text-sm font-medium leading-tight truncate">
             {plant.name}
           </p>
-          <p className="text-xs text-zinc-400 leading-tight">
+          <p className="text-xs text-muted-foreground leading-tight">
             {spacingLabel} spacing
           </p>
         </div>
@@ -78,12 +78,12 @@ function PaletteTile({ plant }: { plant: CatalogPlant }) {
 export function PlantPalette({ plants }: { plants: CatalogPlant[] }) {
   const [query, setQuery] = useState("");
   return (
-    <aside className="designer-palette shrink-0 border-r bg-white dark:bg-zinc-950 flex flex-col overflow-hidden">
+    <aside className="designer-palette shrink-0 border-r bg-white flex flex-col overflow-hidden">
       <div className="px-3 py-2.5 border-b">
-        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Plants
         </p>
-        <p className="text-xs text-zinc-400 mt-0.5">Drag or use + to add</p>
+        <p className="text-xs text-muted-foreground mt-0.5">Drag or use + to add</p>
         <label className="flex items-center gap-1 mt-3 border rounded px-2 py-1">
           <Search size={12} />
           <input

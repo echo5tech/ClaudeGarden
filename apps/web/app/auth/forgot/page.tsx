@@ -41,16 +41,18 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-sm">
+      <Card className="account-card w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Reset password</CardTitle>
+          <CardTitle>
+            <h1 className="display-title">Reset password</h1>
+          </CardTitle>
           <CardDescription>
             Enter your email and we&apos;ll send you a reset link.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {sent ? (
-            <p className="text-sm text-green-600 dark:text-green-400" role="status">
+            <p className="text-sm text-primary" role="status">
               If an account exists for {email}, a reset link is on its way. Check your inbox.
             </p>
           ) : (

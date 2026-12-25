@@ -51,22 +51,20 @@ export default async function PostPage({
   const path = `/posts/${id}`;
 
   return (
-    <main className="min-h-screen px-4 sm:px-8 py-10 max-w-2xl mx-auto">
-      <div className="mb-4">
-        <Link
-          href="/"
-          className="text-sm text-zinc-400 hover:text-zinc-600 transition-colors"
-        >
-          ← Home
-        </Link>
-      </div>
+    <main className="page-wrap narrow-page">
+      <Link href="/community" className="text-link mb-6">
+        ← Community
+      </Link>
+      <h1 className="sr-only">
+        Post by {post.profiles?.display_name ?? 'a gardener'}
+      </h1>
 
       <PostCard post={post} path={path} />
 
-      <section className="mt-6">
-        <h2 className="text-lg font-semibold mb-4">
+      <section className="paper-card p-6 mt-5">
+        <h2 className="section-title">
           Comments{' '}
-          <span className="text-zinc-400 font-normal text-sm">({comments.length})</span>
+          <span className="text-muted-foreground font-normal text-sm">({comments.length})</span>
         </h2>
 
         <form action={addComment} className="mb-6">
@@ -77,7 +75,7 @@ export default async function PostPage({
             rows={2}
             maxLength={2000}
             placeholder="Add a comment…"
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400 resize-none"
+            className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
             required
           />
           <Button type="submit" size="sm" className="mt-2">
@@ -86,7 +84,7 @@ export default async function PostPage({
         </form>
 
         {comments.length === 0 ? (
-          <p className="text-sm text-zinc-500">No comments yet. Say something kind!</p>
+          <p className="text-sm text-muted-foreground">No comments yet. Say something kind!</p>
         ) : (
           <ul className="space-y-4">
             {comments.map((comment) => {
@@ -106,21 +104,21 @@ export default async function PostPage({
                       ) : (
                         <span className="font-medium">{name}</span>
                       )}
-                      <span className="text-zinc-400">{timeAgo(comment.created_at)}</span>
+                      <span className="text-muted-foreground">{timeAgo(comment.created_at)}</span>
                       {comment.user_id === user.id && (
                         <form action={deleteComment} className="ml-auto">
                           <input type="hidden" name="commentId" value={comment.id} />
                           <input type="hidden" name="path" value={path} />
                           <button
                             type="submit"
-                            className="text-zinc-400 hover:text-destructive transition-colors"
+                            className="text-muted-foreground hover:text-destructive transition-colors"
                           >
                             Delete
                           </button>
                         </form>
                       )}
                     </div>
-                    <p className="text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">
+                    <p className="text-foreground whitespace-pre-wrap">
                       {comment.body}
                     </p>
                   </div>
@@ -137,7 +135,7 @@ export default async function PostPage({
           <input type="hidden" name="reason" value="Reported from post page" />
           <button
             type="submit"
-            className="text-xs text-zinc-400 hover:text-destructive transition-colors"
+            className="text-xs text-muted-foreground hover:text-destructive transition-colors"
           >
             Report this post
           </button>

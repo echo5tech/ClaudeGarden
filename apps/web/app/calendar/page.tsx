@@ -56,11 +56,11 @@ function isSameDay(a: Date, b: Date): boolean {
 // ── Chip styles ───────────────────────────────────────────────────────────────
 
 const chipStyle: Record<EventType, string> = {
-  sow: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
+  sow: "bg-accent text-accent-foreground",
   transplant:
-    "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
+    "bg-blue-100 text-blue-800",
   harvest:
-    "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300",
+    "bg-orange-100 text-orange-800",
 };
 
 const chipLabel: Record<EventType, string> = {
@@ -107,7 +107,7 @@ function MonthGrid({
       {/* Day-of-week headers */}
       <div className="grid grid-cols-7 mb-1">
         {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-          <div key={d} className="text-xs text-zinc-400 text-center py-1">
+          <div key={d} className="text-xs text-muted-foreground text-center py-1">
             {d}
           </div>
         ))}
@@ -123,9 +123,9 @@ function MonthGrid({
           return (
             <div
               key={day}
-              className="min-h-[52px] border border-zinc-100 dark:border-zinc-800 rounded p-0.5 flex flex-col"
+              className="min-h-[52px] border border-border rounded p-0.5 flex flex-col"
             >
-              <span className="text-[11px] text-zinc-500 leading-none mb-0.5 pl-0.5">
+              <span className="text-[11px] text-muted-foreground leading-none mb-0.5 pl-0.5">
                 {day}
               </span>
               <div className="flex flex-col gap-0.5">
@@ -272,7 +272,7 @@ export default async function CalendarPage() {
 
       {/* Warning: no frost date */}
       {noFrostDate && (
-        <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+        <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Set your hardiness zone in Settings to see planting dates. Harvest
           dates (based on planted date) are still shown where available.
         </div>
@@ -280,7 +280,7 @@ export default async function CalendarPage() {
 
       {/* Empty state */}
       {noBedPlants && (
-        <div className="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 p-12 text-center text-zinc-500">
+        <div className="rounded-lg border border-dashed border-input p-12 text-center text-muted-foreground">
           Add plants to your garden beds to see your planting calendar.
         </div>
       )}
@@ -320,7 +320,7 @@ export default async function CalendarPage() {
                 {upcomingEvents.map((ev, i) => (
                   <li
                     key={i}
-                    className="flex items-center gap-3 rounded-lg border border-zinc-100 dark:border-zinc-800 px-4 py-2 text-sm"
+                    className="flex items-center gap-3 rounded-lg border border-border px-4 py-2 text-sm"
                   >
                     <span
                       className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${chipStyle[ev.type]}`}
@@ -328,10 +328,10 @@ export default async function CalendarPage() {
                       {chipLabel[ev.type]}
                     </span>
                     <span className="font-medium">{ev.plantName}</span>
-                    <span className="text-zinc-400 text-xs">
+                    <span className="text-muted-foreground text-xs">
                       {ev.gardenName}
                     </span>
-                    <span className="ml-auto text-zinc-500 text-xs">
+                    <span className="ml-auto text-muted-foreground text-xs">
                       {ev.date.toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",

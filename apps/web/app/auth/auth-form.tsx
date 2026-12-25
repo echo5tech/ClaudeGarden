@@ -99,9 +99,11 @@ export function AuthForm({ redirectTo, initialError }: AuthFormProps) {
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-sm">
+      <Card className="account-card w-full max-w-sm">
         <CardHeader>
-          <CardTitle>{mode === "signin" ? "Sign in" : "Create account"}</CardTitle>
+          <CardTitle>
+            <h1 className="display-title">{mode === "signin" ? "Sign in" : "Create account"}</h1>
+          </CardTitle>
           <CardDescription>
             {mode === "signin"
               ? "Welcome back to WeGarden."
@@ -174,7 +176,7 @@ export function AuthForm({ redirectTo, initialError }: AuthFormProps) {
             )}
 
             {successMessage && (
-              <p className="text-sm text-green-600 dark:text-green-400" role="status">
+              <p className="text-sm text-primary" role="status">
                 {successMessage}
               </p>
             )}

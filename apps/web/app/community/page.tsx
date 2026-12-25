@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { EmptyState, PageHeading } from '@/components/workspace/primitives';
 import { createClient } from '@/lib/supabase/server';
 import { PostCard } from '@/components/post-card';
 import { PostComposer } from '@/components/post-composer';
@@ -47,21 +48,22 @@ export default async function CommunityPage({
   const oldest = posts[posts.length - 1]?.created_at;
 
   return (
-    <main className="min-h-screen px-4 sm:px-8 py-10 max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold tracking-tight mb-6">Community</h1>
+    <main className="page-wrap narrow-page">
+      <PageHeading
+        eyebrow="GROWING SIDE BY SIDE"
+        title="Stories from the garden."
+        description="What the gardeners you follow are growing, and news from public gardens."
+      />
 
       <PostComposer placeholder="What's growing in your garden?" />
 
       {posts.length === 0 ? (
-        <div className="border rounded-lg p-8 text-center text-sm text-zinc-500">
-          <p className="mb-2">Your feed is empty.</p>
-          <p>
-            <Link href="/explore" className="underline underline-offset-4 hover:no-underline">
-              Explore public gardens
-            </Link>{' '}
-            and follow gardeners to fill it up — or write your first post above.
-          </p>
-        </div>
+        <EmptyState
+          title="Your feed is ready to grow."
+          description="Follow a few gardeners to fill it up, or share your first post above."
+          href="/explore"
+          action="Explore public gardens"
+        />
       ) : (
         <div className="space-y-3">
           {posts.map((post) => (
@@ -71,7 +73,7 @@ export default async function CommunityPage({
             <div className="pt-2 text-center">
               <Link
                 href={`/community?before=${encodeURIComponent(oldest)}`}
-                className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                className="text-link"
               >
                 Older posts →
               </Link>

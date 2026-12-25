@@ -17,10 +17,8 @@ export default function Error({
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-      <h2 className="text-xl font-semibold tracking-tight">
-        Something went wrong
-      </h2>
-      <p className="max-w-md text-sm text-zinc-500">
+      <h1 className="display-title">Something went wrong</h1>
+      <p className="max-w-md text-sm text-muted-foreground">
         We couldn’t load this part of your garden. Try again, or return to
         Today.
         {error.digest && (

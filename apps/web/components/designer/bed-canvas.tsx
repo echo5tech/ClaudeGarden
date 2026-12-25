@@ -32,14 +32,14 @@ export function BedCanvas({ draggingId }: BedCanvasProps) {
   };
 
   return (
-    <div className="flex-1 min-w-0 overflow-auto p-6 bg-zinc-100 dark:bg-zinc-900">
+    <div className="flex-1 min-w-0 overflow-auto p-6 bg-secondary">
       {/* The droppable canvas */}
       <div
         ref={setNodeRef}
         className={cn(
-          'relative rounded-sm border-4 border-amber-800 dark:border-amber-700',
-          'bg-green-50 dark:bg-green-950 shadow-inner transition-colors',
-          isOver && 'border-blue-500 dark:border-blue-400',
+          'relative rounded-sm border-4 border-amber-800',
+          'bg-accent shadow-inner transition-colors',
+          isOver && 'border-blue-500',
         )}
         style={{ width: canvasW, height: canvasH, ...gridStyle }}
         onClick={() => select(null)}
@@ -58,7 +58,7 @@ export function BedCanvas({ draggingId }: BedCanvasProps) {
         ))}
       </div>
 
-      <p className="text-xs text-zinc-400 mt-3 select-none text-center">
+      <p className="text-xs text-muted-foreground mt-3 select-none text-center">
         {bed.widthInches / 12}&thinsp;ft&thinsp;×&thinsp;{bed.heightInches / 12}&thinsp;ft
         &ensp;·&ensp;
         {placed.length} plant{placed.length !== 1 ? 's' : ''}

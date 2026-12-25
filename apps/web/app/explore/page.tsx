@@ -1,6 +1,11 @@
-import { PageHeading, Pagination } from "@/components/workspace/primitives";
+import {
+  EmptyState,
+  PageHeading,
+  Pagination,
+} from "@/components/workspace/primitives";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { redirect } from "next/navigation";
 import { containsAny } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
@@ -98,32 +103,35 @@ export default async function ExplorePage({
         description="Step into someone else’s growing world. Find gardens and gardeners to follow."
       />
 
-      <form action="/explore" method="get" className="mb-8 flex gap-2">
-        <input
-          type="search"
-          name="q"
-          defaultValue={search ?? ""}
-          placeholder="Search gardens and gardeners…"
-          aria-label="Search gardens and gardeners"
-          className="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400"
-        />
-        <Button type="submit" variant="outline">
-          Search
-        </Button>
+      <form action="/explore" role="search" className="library-toolbar">
+        <label className="search-field library-search">
+          <Search size={18} />
+          <input
+            type="search"
+            name="q"
+            defaultValue={search ?? ""}
+            placeholder="Search gardens and gardeners…"
+            aria-label="Search gardens and gardeners"
+          />
+        </label>
       </form>
 
       {peopleList.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-lg font-semibold mb-3">Gardeners</h2>
+          <h2 className="section-title">Gardeners</h2>
           <ul className="space-y-2">
             {peopleList.map((person) => {
               const isFollowing = followingSet.has(person.user_id);
               return (
                 <li
                   key={person.user_id}
-                  className="flex items-center gap-3 border rounded-lg px-4 py-3"
+                  className="paper-card flex items-center gap-3 px-4 py-3"
                 >
-                  <Avatar url={person.avatar_url} name={person.display_name} size={36} />
+                  <Avatar
+                    url={person.avatar_url}
+                    name={person.display_name}
+                    size={36}
+                  />
                   <div className="flex-1 min-w-0 text-sm">
                     {person.username ? (
                       <Link
@@ -136,14 +144,22 @@ export default async function ExplorePage({
                       <span className="font-medium">{person.display_name}</span>
                     )}
                     {person.username && (
-                      <span className="text-zinc-400 ml-2">@{person.username}</span>
+                      <span className="text-muted-foreground ml-2">
+                        @{person.username}
+                      </span>
                     )}
                     {person.bio && (
-                      <p className="text-xs text-zinc-500 truncate">{person.bio}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {person.bio}
+                      </p>
                     )}
                   </div>
                   <form action={isFollowing ? unfollowUser : followUser}>
-                    <input type="hidden" name="followeeId" value={person.user_id} />
+                    <input
+                      type="hidden"
+                      name="followeeId"
+                      value={person.user_id}
+                    />
                     <input type="hidden" name="path" value="/explore" />
                     <Button
                       type="submit"
@@ -161,25 +177,26 @@ export default async function ExplorePage({
       )}
 
       {gardenList.length === 0 ? (
-        <div className="border rounded-xl p-12 text-center text-zinc-500">
-          {search ? (
-            <>No public gardens match &ldquo;{search}&rdquo;.</>
-          ) : (
-            <>
-              No public gardens yet. Make yours public in{" "}
-              <Link href="/gardens" className="underline">
-                My Gardens
-              </Link>
-              .
-            </>
-          )}
-        </div>
+        <EmptyState
+          {...(search
+            ? {
+                title: "No public gardens by that name.",
+                description: `Nothing matches “${search}”. Try a shorter search.`,
+                href: "/explore",
+                action: "See every public garden",
+              }
+            : {
+                title: "The first public garden could be yours.",
+                description:
+                  "Gardens are private unless their owner makes them public.",
+                href: "/gardens",
+                action: "My gardens",
+              })}
+        />
       ) : (
         <>
-          {peopleList.length > 0 && (
-            <h2 className="text-lg font-semibold mb-3">Gardens</h2>
-          )}
-          <ul className="space-y-4">
+          {peopleList.length > 0 && <h2 className="section-title">Gardens</h2>}
+          <ul className="grid grid-cols-1 xl:grid-cols-2 gap-5">
             {gardenList.map((garden) => {
               const bedCount = garden.beds?.[0]?.count ?? 0;
               const owner = garden.profiles;
@@ -216,7 +233,9 @@ export default async function ExplorePage({
                           </CardDescription>
                         </div>
                         {!isOwn && (
-                          <form action={isFollowing ? unfollowUser : followUser}>
+                          <form
+                            action={isFollowing ? unfollowUser : followUser}
+                          >
                             <input
                               type="hidden"
                               name="followeeId"

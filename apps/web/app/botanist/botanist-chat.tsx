@@ -151,7 +151,7 @@ export function BotanistChat() {
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
         {messages.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <p className="text-zinc-400 text-sm text-center max-w-sm">
+            <p className="text-muted-foreground text-sm text-center max-w-sm">
               Ask me anything about your garden — planting timing, pest
               problems, companion plants, harvest tips...
             </p>
@@ -168,16 +168,16 @@ export function BotanistChat() {
                 max-w-[75%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed
                 ${
                   msg.role === "user"
-                    ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-                    : "bg-green-50 dark:bg-green-950 text-zinc-900 dark:text-zinc-100"
+                    ? "bg-secondary text-foreground"
+                    : "bg-accent text-foreground"
                 }
               `}
             >
               {msg.streaming && msg.content === "" ? (
                 <span className="flex gap-1 items-center py-1">
-                  <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:0ms]" />
-                  <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:150ms]" />
-                  <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                  <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:0ms]" />
+                  <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:150ms]" />
+                  <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:300ms]" />
                 </span>
               ) : (
                 <span style={{ whiteSpace: "pre-wrap" }}>{msg.content}</span>
@@ -190,7 +190,7 @@ export function BotanistChat() {
       </div>
 
       {/* Input bar */}
-      <div className="shrink-0 border-t bg-white dark:bg-zinc-950 px-4 py-3">
+      <div className="shrink-0 border-t bg-white px-4 py-3">
         <div className="flex items-end gap-2 max-w-3xl mx-auto">
           <textarea
             ref={textareaRef}
@@ -200,18 +200,18 @@ export function BotanistChat() {
             placeholder="Ask about your garden..."
             rows={1}
             disabled={isStreaming}
-            className="flex-1 resize-none rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50 overflow-hidden"
+            className="flex-1 resize-none rounded-xl border border-input bg-white px-3 py-2 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 overflow-hidden"
             style={{ minHeight: "38px" }}
           />
           <button
             onClick={sendMessage}
             disabled={isStreaming || !input.trim()}
-            className="shrink-0 h-9 px-4 rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
+            className="shrink-0 h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
           >
             Send
           </button>
         </div>
-        <p className="text-center text-xs text-zinc-400 mt-1.5">
+        <p className="text-center text-xs text-muted-foreground mt-1.5">
           Press Cmd+Enter to send
         </p>
       </div>

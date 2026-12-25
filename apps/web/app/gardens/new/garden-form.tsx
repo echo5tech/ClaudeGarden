@@ -30,7 +30,7 @@ export function GardenForm() {
               name="visibility"
               value="private"
               defaultChecked
-              className="accent-zinc-900 dark:accent-zinc-100"
+              className="accent-primary"
             />
             Private — only you can see it
           </label>
@@ -39,7 +39,7 @@ export function GardenForm() {
               type="radio"
               name="visibility"
               value="public"
-              className="accent-zinc-900 dark:accent-zinc-100"
+              className="accent-primary"
             />
             Public — anyone can view it
           </label>

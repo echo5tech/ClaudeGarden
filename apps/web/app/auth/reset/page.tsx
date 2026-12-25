@@ -50,9 +50,11 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-sm">
+      <Card className="account-card w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Choose a new password</CardTitle>
+          <CardTitle>
+            <h1 className="display-title">Choose a new password</h1>
+          </CardTitle>
           <CardDescription>At least 8 characters.</CardDescription>
         </CardHeader>
         <CardContent>

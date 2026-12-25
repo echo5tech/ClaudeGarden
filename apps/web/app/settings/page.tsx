@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PageHeading } from "@/components/workspace/primitives";
 import { SettingsForm } from "./settings-form";
 import { DeleteAccount } from "./delete-account";
 
@@ -45,8 +46,12 @@ export default async function SettingsPage() {
   };
 
   return (
-    <main className="max-w-xl mx-auto px-4 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight mb-6">Settings</h1>
+    <main className="page-wrap narrow-page">
+      <PageHeading
+        eyebrow="MAKE YOURSELF AT HOME"
+        title="Settings"
+        description="Your profile, your growing zone and your account."
+      />
       <SettingsForm profile={safeProfile} />
 
       <Card className="mt-6">

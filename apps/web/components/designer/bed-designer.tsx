@@ -185,10 +185,10 @@ export function BedDesigner({
         space.
       </p>
       {/* ── Toolbar ── */}
-      <div className="flex items-center gap-3 px-4 py-2 border-b bg-white dark:bg-zinc-950 shrink-0 flex-wrap gap-y-2">
+      <div className="flex items-center gap-3 px-4 py-2 border-b bg-white shrink-0 flex-wrap gap-y-2">
         {/* Bed dimensions */}
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-zinc-500 shrink-0">Bed</span>
+          <span className="text-muted-foreground shrink-0">Bed</span>
           <input
             type="number"
             min={2}
@@ -200,7 +200,7 @@ export function BedDesigner({
             className="w-12 rounded border px-1.5 py-1 text-center text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-ring"
             aria-label="Bed width in feet"
           />
-          <span className="text-zinc-400">ft ×</span>
+          <span className="text-muted-foreground">ft ×</span>
           <input
             type="number"
             min={2}
@@ -212,10 +212,10 @@ export function BedDesigner({
             className="w-12 rounded border px-1.5 py-1 text-center text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-ring"
             aria-label="Bed height in feet"
           />
-          <span className="text-zinc-400">ft</span>
+          <span className="text-muted-foreground">ft</span>
         </div>
 
-        <div className="h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
+        <div className="h-5 w-px bg-border" />
 
         {/* Zoom */}
         <div className="flex items-center gap-1.5">
@@ -227,7 +227,7 @@ export function BedDesigner({
           >
             <Minus />
           </Button>
-          <span className="w-11 text-center text-xs text-zinc-500 tabular-nums">
+          <span className="w-11 text-center text-xs text-muted-foreground tabular-nums">
             {zoomPct}%
           </span>
           <Button
@@ -240,7 +240,7 @@ export function BedDesigner({
           </Button>
         </div>
 
-        <div className="h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
+        <div className="h-5 w-px bg-border" />
 
         <Button
           variant="outline"
@@ -254,7 +254,7 @@ export function BedDesigner({
             )
               clear();
           }}
-          className="gap-1.5 text-zinc-500"
+          className="gap-1.5 text-muted-foreground"
         >
           <Trash2 className="size-3.5" />
           Clear
@@ -286,7 +286,7 @@ export function BedDesigner({
           </span>
         )}
 
-        <div className="ml-auto text-xs text-zinc-400 hidden sm:block">
+        <div className="ml-auto text-xs text-muted-foreground hidden sm:block">
           {placed.length} plant{placed.length !== 1 ? "s" : ""} placed
         </div>
       </div>

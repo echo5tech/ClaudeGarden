@@ -20,6 +20,7 @@ export default async function BotanistPage() {
 
   return (
     <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+      <h1 className="sr-only">AI Botanist</h1>
       <BotanistChat key={user.id} />
     </div>
   );

@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { EmptyState, PageHeading } from '@/components/workspace/primitives';
 import { createClient } from '@/lib/supabase/server';
 import { Avatar } from '@/components/post-card';
 import { markAllNotificationsRead } from '@/app/social/actions';
 import { timeAgo } from '@/lib/format';
-import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
   title: 'Notifications',
@@ -51,22 +51,28 @@ export default async function NotificationsPage() {
   const hasUnread = notifications.some((n) => !n.read_at);
 
   return (
-    <main className="min-h-screen px-4 sm:px-8 py-10 max-w-2xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
+    <main className="page-wrap narrow-page">
+      <PageHeading
+        eyebrow="NEWS FROM THE GARDEN"
+        title="Notifications"
+        description="New followers, likes and comments on your posts."
+      >
         {hasUnread && (
           <form action={markAllNotificationsRead}>
-            <Button type="submit" variant="outline" size="sm">
+            <button type="submit" className="button-secondary">
               Mark all read
-            </Button>
+            </button>
           </form>
         )}
-      </div>
+      </PageHeading>
 
       {notifications.length === 0 ? (
-        <p className="text-sm text-zinc-500">
-          Nothing yet. When gardeners follow you or react to your posts, it shows up here.
-        </p>
+        <EmptyState
+          title="All quiet for now."
+          description="When gardeners follow you or react to your posts, it shows up here."
+          href="/community"
+          action="Visit the community"
+        />
       ) : (
         <ul className="space-y-2">
           {notifications.map((n) => {
@@ -76,14 +82,14 @@ export default async function NotificationsPage() {
                 <Avatar url={n.actor?.avatar_url ?? null} name={name} size={32} />
                 <span className="flex-1 min-w-0 text-sm">
                   <span className="font-medium">{name}</span> {VERB[n.type]}
-                  <span className="block text-xs text-zinc-400 mt-0.5">
+                  <span className="block text-xs text-muted-foreground mt-0.5">
                     {timeAgo(n.created_at)}
                   </span>
                 </span>
                 {!n.read_at && (
                   <span
                     aria-label="Unread"
-                    className="w-2 h-2 rounded-full bg-green-600 shrink-0"
+                    className="w-2 h-2 rounded-full bg-primary shrink-0"
                   />
                 )}
               </span>
@@ -98,14 +104,14 @@ export default async function NotificationsPage() {
                 {href ? (
                   <Link
                     href={href}
-                    className={`block border rounded-lg px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors ${
-                      n.read_at ? '' : 'border-green-600/40'
+                    className={`paper-card block px-4 py-3 hover:bg-accent transition-colors ${
+                      n.read_at ? '' : 'border-primary/40'
                     }`}
                   >
                     {body}
                   </Link>
                 ) : (
-                  <div className="border rounded-lg px-4 py-3">{body}</div>
+                  <div className="paper-card px-4 py-3">{body}</div>
                 )}
               </li>
             );

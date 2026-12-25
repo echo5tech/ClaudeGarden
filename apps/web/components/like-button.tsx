@@ -42,8 +42,8 @@ export function LikeButton({ postId, initialLiked, initialCount, path }: LikeBut
       aria-label={state.liked ? 'Unlike' : 'Like'}
       className={`inline-flex items-center gap-1 text-xs transition-colors ${
         state.liked
-          ? 'text-rose-600 dark:text-rose-400'
-          : 'text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400'
+          ? 'text-rose-600'
+          : 'text-muted-foreground hover:text-rose-600'
       }`}
     >
       <span aria-hidden>{state.liked ? '♥' : '♡'}</span>
