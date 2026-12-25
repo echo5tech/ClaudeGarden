@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { deleteAccount } from '@garden/shared';
+
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Palette, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -137,9 +139,14 @@ export default function ProfileScreen() {
           text: 'Delete everything',
           style: 'destructive',
           onPress: async () => {
-            const { error: deleteError } = await supabase.rpc('delete_own_account');
+            const {
+              data: { user },
+            } = await supabase.auth.getUser();
+            const { error: deleteError } = user
+              ? await deleteAccount(supabase, user.id)
+              : { error: 'Sign in again to delete your account.' };
             if (deleteError) {
-              Alert.alert('Could not delete account', deleteError.message);
+              Alert.alert('Could not delete account', deleteError);
               return;
             }
             await supabase.auth.signOut();

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { deleteAccount } from '@garden/shared';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,9 +23,14 @@ export function DeleteAccount() {
     setDeleting(true);
     setError(null);
     const supabase = createClient();
-    const { error } = await supabase.rpc('delete_own_account');
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { error } = user
+      ? await deleteAccount(supabase, user.id)
+      : { error: 'Sign in again to delete your account.' };
     if (error) {
-      setError(error.message);
+      setError(error);
       setDeleting(false);
       return;
     }
