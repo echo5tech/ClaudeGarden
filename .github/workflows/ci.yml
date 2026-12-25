@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # integrate/** runs the database and browser jobs on an integration branch
+    # before anyone opens a pull request for it.
+    branches: [main, "integrate/**"]
   pull_request:
 
 jobs:

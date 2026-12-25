@@ -220,3 +220,36 @@ test("garden deletion requires confirmation and persists", async ({ page }) => {
     page.getByRole("checkbox", { name: "Complete water cherry tomatoes" }),
   ).toHaveCount(0);
 });
+
+test("private pages ask for a sign-in and remember where they were", async ({
+  page,
+}) => {
+  for (const route of ["/community", "/notifications", "/profile"]) {
+    await page.goto(route);
+    await expect(page, route).toHaveURL(/\/auth\?redirectTo=/);
+    expect(new URL(page.url()).searchParams.get("redirectTo")).toBe(route);
+  }
+});
+
+test("legal and account pages are readable and fit a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ["/terms", "/privacy", "/auth", "/auth/forgot"]) {
+    await page.goto(route);
+    await expect(page.locator("h1"), route).toHaveCount(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      route,
+    ).toBe(true);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target)}`),
+      route,
+    ).toEqual([]);
+  }
+});
