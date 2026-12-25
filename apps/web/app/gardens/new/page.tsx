@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { GardenForm } from './garden-form'
 
 export const metadata: Metadata = {
-  title: 'New Garden — WeGarden',
+  title: 'New Garden',
   description: 'Create a new garden to plan your beds.',
 }
 

@@ -8,7 +8,7 @@ import { timeAgo } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
-  title: 'Notifications — WeGarden',
+  title: 'Notifications',
   description: 'Follows, likes, and comments on your gardening posts.',
 };
 

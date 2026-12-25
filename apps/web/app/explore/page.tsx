@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/workspace/primitives";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ import { Avatar } from "@/components/post-card";
 import { followUser, unfollowUser } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Explore — WeGarden",
+  title: "Explore",
   description: "Discover public gardens and gardeners from the community.",
 };
 
@@ -89,11 +90,12 @@ export default async function ExplorePage({
     `/explore?${new URLSearchParams({ ...(search ? { q: search } : {}), page: String(p) })}`;
 
   return (
-    <main className="min-h-screen px-4 sm:px-8 py-10 max-w-3xl mx-auto">
-      <h1 className="text-3xl font-bold tracking-tight mb-2">Explore</h1>
-      <p className="text-zinc-500 mb-6 text-sm">
-        Discover public gardens and gardeners from the community.
-      </p>
+    <main className="page-wrap">
+      <PageHeading
+        eyebrow="INSPIRATION GROWS HERE"
+        title="Good things grow together."
+        description="Step into someone else’s growing world. Find gardens and gardeners to follow."
+      />
 
       <form action="/explore" method="get" className="mb-8 flex gap-2">
         <input

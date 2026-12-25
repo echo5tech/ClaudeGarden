@@ -13,7 +13,7 @@ import { SettingsForm } from "./settings-form";
 import { DeleteAccount } from "./delete-account";
 
 export const metadata = {
-  title: "Settings — WeGarden",
+  title: "Settings",
 };
 
 export default async function SettingsPage() {

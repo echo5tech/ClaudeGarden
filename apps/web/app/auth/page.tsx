@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AuthForm } from './auth-form';
 
 export const metadata: Metadata = {
-  title: 'Sign in — WeGarden',
+  title: 'Sign in',
   description: 'Sign in or create a WeGarden account.',
 };
 

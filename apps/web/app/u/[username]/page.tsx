@@ -15,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { username } = await params;
   return {
-    title: `@${username} — WeGarden`,
+    title: `@${username}`,
     description: `Gardens and posts from @${username} on WeGarden.`,
   };
 }

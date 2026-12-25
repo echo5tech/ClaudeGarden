@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,18 +33,27 @@ export function AuthForm({ redirectTo, initialError }: AuthFormProps) {
 
   // Only allow same-origin paths; anything else falls back to home.
   const safeRedirect =
-    redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
+    redirectTo &&
+    redirectTo.startsWith("/") &&
+    !redirectTo.startsWith("//") &&
+    !redirectTo.includes("\\")
       ? redirectTo
       : "/";
 
   async function handleSubmit(e: React.FormEvent) {
-    const supabase = createClient();
     e.preventDefault();
     setError(null);
     setSuccessMessage(null);
+    if (!isSupabaseConfigured()) {
+      setError(
+        "Account connection is not configured in this preview. You can explore the sample garden instead.",
+      );
+      return;
+    }
     setIsLoading(true);
 
     try {
+      const supabase = createClient();
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -53,6 +63,7 @@ export function AuthForm({ redirectTo, initialError }: AuthFormProps) {
           setError(error.message);
         } else {
           router.push(safeRedirect);
+          router.refresh();
         }
       } else {
         const { error } = await supabase.auth.signUp({
@@ -73,6 +84,8 @@ export function AuthForm({ redirectTo, initialError }: AuthFormProps) {
           setSuccessMessage("Check your email to confirm your account.");
         }
       }
+    } catch {
+      setError("Could not connect. Please try signing in again.");
     } finally {
       setIsLoading(false);
     }
@@ -96,6 +109,9 @@ export function AuthForm({ redirectTo, initialError }: AuthFormProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <Link href="/demo" className="button-secondary full-width mb-6">
+            Explore a sample garden first →
+          </Link>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {mode === "signup" && (
               <div className="flex flex-col gap-1.5">
