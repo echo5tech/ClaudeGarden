@@ -79,6 +79,25 @@ export function EmptyState({
     </div>
   );
 }
+export function Pagination({
+  page,
+  totalPages,
+  href,
+}: {
+  page: number;
+  totalPages: number;
+  href: (page: number) => string;
+}) {
+  return (
+    <nav aria-label="Pagination" className="pagination">
+      {page > 1 ? <Link href={href(page - 1)}>← Previous</Link> : <span />}
+      <span className="muted">
+        Page {page} of {totalPages}
+      </span>
+      {page < totalPages ? <Link href={href(page + 1)}>Next →</Link> : <span />}
+    </nav>
+  );
+}
 export function plantTone(name: string) {
   if (/tomato|radish/i.test(name)) return "clay";
   if (/carrot|marigold|sunflower/i.test(name)) return "gold";

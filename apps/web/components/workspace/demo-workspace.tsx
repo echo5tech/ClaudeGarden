@@ -175,7 +175,14 @@ export function DemoWorkspace({
       />
     );
   if (view === "plants")
-    return <LibraryScreen key={query} data={data} initialQuery={query} />;
+    return (
+      <LibraryScreen
+        key={query}
+        plants={data.plants}
+        mode="demo"
+        initialQuery={query}
+      />
+    );
   if (view === "tasks") return <TasksScreen data={data} onToggle={toggle} />;
   if (view === "calendar")
     return <CalendarScreen data={data} onToggle={toggle} />;

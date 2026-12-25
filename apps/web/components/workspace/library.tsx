@@ -10,7 +10,20 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { EmptyState, PageHeading, PlantArtwork, PlantCard } from "./primitives";
+import {
+  LIBRARY_FILTERS,
+  libraryHref,
+  matchesLibrary,
+  type LibraryFilter,
+  type LibraryPaging,
+} from "@/lib/workspace/library";
+import {
+  EmptyState,
+  PageHeading,
+  Pagination,
+  PlantArtwork,
+  PlantCard,
+} from "./primitives";
 export function PlantDetailDialog({
   plant,
   onClose,
@@ -90,28 +103,30 @@ export function PlantDetailDialog({
     </Dialog>
   );
 }
+/**
+ * The plant library. With `paging`, the server has already searched, filtered
+ * and cut one page, and every control is a link or a form. Without it (the
+ * demo), the sample plants are filtered here.
+ */
 export function LibraryScreen({
-  data,
+  plants,
+  mode,
+  paging,
   initialQuery = "",
 }: {
-  data: Workspace;
+  plants: Plant[];
+  mode: Workspace["mode"];
+  paging?: LibraryPaging;
   initialQuery?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
-  const [filter, setFilter] = useState("All plants");
+  const [filter, setFilter] = useState<LibraryFilter>("all");
   const [selected, setSelected] = useState<Plant | null>(null);
-  const filtered = data.plants.filter(
-    (p) =>
-      `${p.common_name} ${p.scientific_name}`
-        .toLowerCase()
-        .includes(query.toLowerCase()) &&
-      (filter === "All plants" ||
-        (filter === "Quick harvests"
-          ? p.days_to_harvest !== null && p.days_to_harvest <= 45
-          : filter === "Full sun"
-            ? /full sun/i.test(p.sun_exposure ?? "")
-            : /shade/i.test(p.sun_exposure ?? ""))),
-  );
+  const shown = paging
+    ? plants
+    : plants.filter((plant) => matchesLibrary(plant, query, filter));
+  const total = paging ? paging.total : shown.length;
+  const searching = paging && (paging.query || paging.filter !== "all");
   return (
     <main className="page-wrap">
       <PageHeading
@@ -120,34 +135,64 @@ export function LibraryScreen({
         description="Find a plant you love. Learn what it needs. Make a little space."
       />
       <div className="library-toolbar">
-        <label className="search-field library-search">
-          <Search size={18} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search plants"
-            placeholder="Search plants by name…"
-          />
-        </label>
-        <span className="muted">{filtered.length} plants to explore</span>
+        {paging ? (
+          <form action="/plants" role="search" className="library-search">
+            <label className="search-field">
+              <Search size={18} />
+              <input
+                key={paging.query}
+                type="search"
+                name="q"
+                defaultValue={paging.query}
+                aria-label="Search plants"
+                placeholder="Search plants by name…"
+              />
+            </label>
+            {paging.filter !== "all" && (
+              <input type="hidden" name="filter" value={paging.filter} />
+            )}
+          </form>
+        ) : (
+          <label className="search-field library-search">
+            <Search size={18} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search plants"
+              placeholder="Search plants by name…"
+            />
+          </label>
+        )}
+        <span className="muted">
+          {total} {total === 1 ? "plant" : "plants"} to explore
+        </span>
       </div>
       <div className="filter-chips">
-        {["All plants", "Quick harvests", "Full sun", "Part shade"].map(
-          (label) => (
+        {LIBRARY_FILTERS.map(({ id, label }) =>
+          paging ? (
+            <Link
+              key={id}
+              href={libraryHref({ query: paging.query, filter: id, page: 1 })}
+              aria-current={id === paging.filter ? "true" : undefined}
+              className={id === paging.filter ? "selected" : ""}
+            >
+              {label}
+            </Link>
+          ) : (
             <button
-              aria-pressed={label === filter}
-              className={label === filter ? "selected" : ""}
-              onClick={() => setFilter(label)}
-              key={label}
+              key={id}
+              aria-pressed={id === filter}
+              className={id === filter ? "selected" : ""}
+              onClick={() => setFilter(id)}
             >
               {label}
             </button>
           ),
         )}
       </div>
-      {filtered.length ? (
+      {shown.length ? (
         <div className="plant-grid">
-          {filtered.map((plant) => (
+          {shown.map((plant) => (
             <PlantCard
               key={plant.id}
               plant={plant}
@@ -158,19 +203,33 @@ export function LibraryScreen({
       ) : (
         <EmptyState
           title="Nothing growing here just yet."
-          description={
-            data.plants.length
-              ? "Try another plant name or filter."
-              : "The plant library will appear once your catalog is connected. Explore the sample garden to try it out."
-          }
-          href={!data.plants.length ? "/demo/plants" : undefined}
-          action="Explore the sample library"
+          {...(paging && paging.page > 1
+            ? {
+                description: "That page is past the end of the library.",
+                href: libraryHref({ ...paging, page: 1 }),
+                action: "Back to the first page",
+              }
+            : searching || plants.length
+              ? { description: "Try another plant name or filter." }
+              : {
+                  description:
+                    "The plant library will appear once your catalog is connected. Explore the sample garden to try it out.",
+                  href: "/demo/plants",
+                  action: "Explore the sample library",
+                })}
+        />
+      )}
+      {paging && paging.totalPages > 1 && shown.length > 0 && (
+        <Pagination
+          page={paging.page}
+          totalPages={paging.totalPages}
+          href={(page) => libraryHref({ ...paging, page })}
         />
       )}
       <PlantDetailDialog
         plant={selected}
         onClose={() => setSelected(null)}
-        mode={data.mode}
+        mode={mode}
       />
     </main>
   );

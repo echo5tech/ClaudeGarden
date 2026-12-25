@@ -1,7 +1,8 @@
-import { PageHeading } from "@/components/workspace/primitives";
+import { PageHeading, Pagination } from "@/components/workspace/primitives";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { containsAny } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 import {
   Card,
@@ -46,7 +47,7 @@ export default async function ExplorePage({
   const page = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
   const from = (page - 1) * PAGE_SIZE;
   const search = q?.trim();
-  const escaped = search?.replace(/[%_]/g, "\\$&");
+  const escaped = search?.replace(/[\\%_]/g, "\\$&");
 
   const supabase = await createClient();
   const {
@@ -76,7 +77,7 @@ export default async function ExplorePage({
         ? supabase
             .from("profiles")
             .select("user_id, username, display_name, avatar_url, bio")
-            .or(`username.ilike.%${escaped}%,display_name.ilike.%${escaped}%`)
+            .or(containsAny(["username", "display_name"], search!))
             .neq("user_id", user.id)
             .limit(10)
         : Promise.resolve({ data: null }),
@@ -239,34 +240,7 @@ export default async function ExplorePage({
             })}
           </ul>
           {totalPages > 1 && (
-            <nav
-              aria-label="Pagination"
-              className="flex items-center justify-between mt-8 text-sm"
-            >
-              {page > 1 ? (
-                <Link
-                  href={pageHref(page - 1)}
-                  className="underline underline-offset-4 hover:no-underline"
-                >
-                  ← Previous
-                </Link>
-              ) : (
-                <span />
-              )}
-              <span className="text-zinc-400">
-                Page {page} of {totalPages}
-              </span>
-              {page < totalPages ? (
-                <Link
-                  href={pageHref(page + 1)}
-                  className="underline underline-offset-4 hover:no-underline"
-                >
-                  Next →
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
+            <Pagination page={page} totalPages={totalPages} href={pageHref} />
           )}
         </>
       )}

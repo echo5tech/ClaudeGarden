@@ -1223,7 +1223,8 @@ p {
   gap: 10px;
   margin-bottom: 29px;
 }
-.filter-chips button {
+.filter-chips button,
+.filter-chips a {
   border: 1px solid #e0e6d6;
   border-radius: 30px;
   padding: 9px 16px;
@@ -1231,10 +1232,27 @@ p {
   color: #5c684f;
   background: #fffefa;
 }
-.filter-chips button.selected {
+.filter-chips .selected {
   background: #eaf0df;
   color: #476238;
   border-color: #ccd8bc;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  font-size: 12px;
+}
+.pagination a {
+  color: #355a3f;
+  font-weight: 500;
+  padding: 10px 0;
+}
+.pagination a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .plant-grid {
   display: grid;
@@ -2117,7 +2135,8 @@ p {
   .filter-chips {
     gap: 8px;
   }
-  .filter-chips button {
+  .filter-chips button,
+  .filter-chips a {
     font-size: 10px;
     padding: 9px 13px;
   }
